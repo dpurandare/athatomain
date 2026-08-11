@@ -1,0 +1,10 @@
+./../cob15 AROMA96.CBL
+./../cob15 BookshopRpt91.Cbl
+./../cob15 DirectReadIdx.CBL
+./../cob15 LibRoyaltyRpt.Cbl
+./../cob15 ReadREL.CBL
+./../cob15 STUDFEES.CBL
+./../cob15 Seq2Index.CBL
+./../cob15 Seq2Rel.cbl
+./../cob15 SeqReadIdx.cbl
+./../cob15 TopSupplierRpt.Cbl

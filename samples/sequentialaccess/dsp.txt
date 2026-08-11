@@ -1,0 +1,886 @@
+file name : SeqRpt.CBL
+      $ SET SOURCEFORMAT"FREE" 
+New input line:       $ SET SOURCEFORMAT"FREE" 
+
+IDENTIFICATION DIVISION. 
+New input line: IDENTIFICATION DIVISION. 
+
+2: Keyword    : IDENTIFICATION
+2: Keyword    : DIVISION
+PROGRAM-ID.  StudentNumbersReport . 
+New input line: PROGRAM-ID.  StudentNumbersReport . 
+
+3: period inside PIC-INITIAL   : . 
+
+3: Keyword    : PROGRAM-ID
+3: period inside PIC-INITIAL   : .  
+3: Outside ID state identifier : StudentNumbersReport
+AUTHOR. Michael Coughlan. 
+New input line: AUTHOR. Michael Coughlan. 
+
+4: Period    : . 
+
+4: Keyword    : AUTHOR
+4: period inside PIC-INITIAL   : . 
+4: Outside ID state identifier : Michael
+literal : Michael
+4: Inside ID SCOPE Identifier : Coughlan
+literal : Coughlan
+ 
+New input line:  
+
+*INPUT      The student record file Students.Dat  Records in this file 
+New input line: *INPUT      The student record file Students.Dat  Records in this file 
+
+6: Period    : . 
+ 
+
+6: **** identified comment **** 
+*           are sequenced on ascending Student Number. 
+New input line: *           are sequenced on ascending Student Number. 
+
+7: **** identified comment **** 
+*OUTPUT     Shows the number of student records in the file and the  
+New input line: *OUTPUT     Shows the number of student records in the file and the  
+
+8: **** identified comment **** 
+*           number of records for males and females. 
+New input line: *           number of records for males and females. 
+
+9: **** identified comment **** 
+*PROCESSING For each record read; 
+New input line: *PROCESSING For each record read; 
+
+10: **** identified comment **** 
+*               Adds one to the TotalStudents count 
+New input line: *               Adds one to the TotalStudents count 
+
+11: **** identified comment **** 
+*               IF the Gender is Male   adds one to TotalMales 
+New input line: *               IF the Gender is Male   adds one to TotalMales 
+
+12: **** identified comment **** 
+*               IF the Gender is Female adds one to TotalFemales 
+New input line: *               IF the Gender is Female adds one to TotalFemales 
+
+13: **** identified comment **** 
+*           At end of file writes the results to the report file.         
+New input line: *           At end of file writes the results to the report file.         
+
+14: **** identified comment **** 
+
+New input line: 
+
+ENVIRONMENT DIVISION. 
+New input line: ENVIRONMENT DIVISION. 
+
+16: Keyword    : ENVIRONMENT
+16: Keyword    : DIVISION
+INPUT-OUTPUT SECTION. 
+New input line: INPUT-OUTPUT SECTION. 
+
+17: period inside PIC-INITIAL   : . 
+
+17: Keyword    : INPUT-OUTPUT
+17: Keyword    : SECTION
+FILE-CONTROL. 
+New input line: FILE-CONTROL. 
+
+18: period inside PIC-INITIAL   : . 
+
+18: Keyword    : FILE-CONTROL
+    SELECT StudentFile ASSIGN TO "STUDENTS.DAT"
+New input line:     SELECT StudentFile ASSIGN TO "STUDENTS.DAT"
+
+19: period inside PIC-INITIAL   : . 
+    
+19: Keyword    : SELECT
+19: Outside ID state identifier : StudentFile
+19: Inside ID SCOPE Keyword    : ASSIGN
+19: Keyword    : TO
+19: dquote   : "STUDENTS.DAT"
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+               ORGANIZATION IS LINE SEQUENTIAL. 
+New input line:                ORGANIZATION IS LINE SEQUENTIAL. 
+
+20: Keyword    : ORGANIZATION
+20: Keyword    : IS
+20: Keyword    : LINE
+20: Keyword    : SEQUENTIAL
+    SELECT ReportFile ASSIGN TO "STUDENTS.RPT"
+New input line:     SELECT ReportFile ASSIGN TO "STUDENTS.RPT"
+
+21: period inside PIC-INITIAL   : . 
+    
+21: Keyword    : SELECT
+21: Outside ID state identifier : ReportFile
+21: Inside ID SCOPE Keyword    : ASSIGN
+21: Keyword    : TO
+21: dquote   : "STUDENTS.RPT"
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+               ORGANIZATION IS LINE SEQUENTIAL. 
+New input line:                ORGANIZATION IS LINE SEQUENTIAL. 
+
+22: Keyword    : ORGANIZATION
+22: Keyword    : IS
+22: Keyword    : LINE
+22: Keyword    : SEQUENTIAL
+ 
+New input line:  
+
+DATA DIVISION. 
+New input line: DATA DIVISION. 
+
+24: period inside PIC-INITIAL   : . 
+ 
+
+24: Keyword    : DATA
+24: Keyword    : DIVISION
+FILE SECTION. 
+New input line: FILE SECTION. 
+
+25: period inside PIC-INITIAL   : . 
+
+25: Keyword    : FILE
+25: Keyword    : SECTION
+FD  StudentFile. 
+New input line: FD  StudentFile. 
+
+26: period inside PIC-INITIAL   : . 
+
+26: Keyword    : FD
+26: Outside ID state identifier : StudentFile
+01  StudentDetails.
+New input line: 01  StudentDetails.
+
+27: Period    : . 
+
+27: integer   : 01
+27: Outside ID state identifier : StudentDetails
+    88  EndOfStudentFile VALUE HIGH-VALUES.
+New input line:     88  EndOfStudentFile VALUE HIGH-VALUES.
+
+28: Period    : .
+    
+28: integer   : 88
+28: Outside ID state identifier : EndOfStudentFile
+28: Inside ID SCOPE Keyword    : VALUE
+28: Keyword    : HIGH-VALUES
+WithoutAllLiteral: Special literal
+GNAME:gliteral
+    02  StudentId        PIC 9(7).
+New input line:     02  StudentId        PIC 9(7).
+
+29: period inside PIC-INITIAL   : .
+    
+29: integer   : 02
+29: Outside ID state identifier : StudentId
+29: Found PIC    : PIC
+29: picstr nine-length   : 9(7)
+    02  StudentName.
+New input line:     02  StudentName.
+
+30: period inside PIC-INITIAL   : .
+    
+30: integer   : 02
+30: Outside ID state identifier : StudentName
+        03 Surname       PIC X(8).
+New input line:         03 Surname       PIC X(8).
+
+31: Period    : .
+        
+31: integer   : 03
+31: Outside ID state identifier : Surname
+31: Found PIC    : PIC
+31: picstr xes-length   : X(8)
+        03 Initials      PIC XX.
+New input line:         03 Initials      PIC XX.
+
+32: period inside PIC-INITIAL   : .
+        
+32: integer   : 03
+32: Outside ID state identifier : Initials
+32: Found PIC    : PIC
+32: picstr xes   : XX
+    02  DateOfBirth.
+New input line:     02  DateOfBirth.
+
+33: period inside PIC-INITIAL   : .
+    
+33: integer   : 02
+33: Outside ID state identifier : DateOfBirth
+        03 YOBirth       PIC 9(4).
+New input line:         03 YOBirth       PIC 9(4).
+
+34: Period    : .
+        
+34: integer   : 03
+34: Outside ID state identifier : YOBirth
+34: Found PIC    : PIC
+34: picstr nine-length   : 9(4)
+        03 MOBirth       PIC 9(2).
+New input line:         03 MOBirth       PIC 9(2).
+
+35: period inside PIC-INITIAL   : .
+        
+35: integer   : 03
+35: Outside ID state identifier : MOBirth
+35: Found PIC    : PIC
+35: picstr nine-length   : 9(2)
+        03 DOBirth       PIC 9(2).
+New input line:         03 DOBirth       PIC 9(2).
+
+36: period inside PIC-INITIAL   : .
+        
+36: integer   : 03
+36: Outside ID state identifier : DOBirth
+36: Found PIC    : PIC
+36: picstr nine-length   : 9(2)
+   02  CourseCode        PIC X(4).
+New input line:    02  CourseCode        PIC X(4).
+
+37: period inside PIC-INITIAL   : .
+   
+37: integer   : 02
+37: Outside ID state identifier : CourseCode
+37: Found PIC    : PIC
+37: picstr xes-length   : X(4)
+   02  Gender            PIC X.
+New input line:    02  Gender            PIC X.
+
+38: period inside PIC-INITIAL   : .
+   
+38: integer   : 02
+38: Outside ID state identifier : Gender
+38: Found PIC    : PIC
+38: picstr xes   : X
+       88 Male           VALUE "M", "m". 
+New input line:        88 Male           VALUE "M", "m". 
+
+39: period inside PIC-INITIAL   : .
+       
+39: integer   : 88
+39: Outside ID state identifier : Male
+39: Inside ID SCOPE Keyword    : VALUE
+39: dquote   : "M", "m"
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+ 
+New input line:  
+
+FD  ReportFile. 
+New input line: FD  ReportFile. 
+
+41: period inside PIC-INITIAL   : . 
+ 
+
+41: Keyword    : FD
+FD_SD_MAIN: Identifier ....: StudentFile
+41: Outside ID state identifier : ReportFile
+01  PrintLine            PIC X(40). 
+New input line: 01  PrintLine            PIC X(40). 
+
+42: Period    : . 
+
+42: integer   : 01
+42: Outside ID state identifier : PrintLine
+42: Found PIC    : PIC
+42: picstr xes-length   : X(40)
+ 
+New input line:  
+
+ 
+New input line:  
+
+WORKING-STORAGE SECTION. 
+New input line: WORKING-STORAGE SECTION. 
+
+45: period inside PIC-INITIAL   : . 
+ 
+ 
+
+45: Keyword    : WORKING-STORAGE
+FD_SD_MAIN: Identifier ....: ReportFile
+45: Keyword    : SECTION
+01  HeadingLine          PIC X(21) VALUE "  Record Count Report". 
+New input line: 01  HeadingLine          PIC X(21) VALUE "  Record Count Report". 
+
+46: period inside PIC-INITIAL   : . 
+
+46: integer   : 01
+46: Outside ID state identifier : HeadingLine
+46: Found PIC    : PIC
+46: picstr xes-length   : X(21)
+46: Keyword    : VALUE
+46: dquote   : "  Record Count Report"
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+ 
+New input line:  
+
+01  StudentTotalLine. 
+New input line: 01  StudentTotalLine. 
+
+48: period inside PIC-INITIAL   : . 
+ 
+
+48: integer   : 01
+48: Outside ID state identifier : StudentTotalLine
+    02  FILLER           PIC X(17) VALUE "Total Students = ". 
+New input line:     02  FILLER           PIC X(17) VALUE "Total Students = ". 
+
+49: Period    : . 
+    
+49: integer   : 02
+49: Keyword    : FILLER
+49: Found PIC    : PIC
+49: picstr xes-length   : X(17)
+49: Keyword    : VALUE
+49: dquote   : "Total Students = "
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+    02  PrnStudentCount  PIC Z,ZZ9. 
+New input line:     02  PrnStudentCount  PIC Z,ZZ9. 
+
+50: period inside PIC-INITIAL   : . 
+    
+50: integer   : 02
+50: Outside ID state identifier : PrnStudentCount
+50: Found PIC    : PIC
+50: general pic  : Z,ZZ9
+ 
+New input line:  
+
+01  MaleTotalLine. 
+New input line: 01  MaleTotalLine. 
+
+52: period inside PIC-INITIAL   : . 
+ 
+
+52: integer   : 01
+52: Outside ID state identifier : MaleTotalLine
+    02  FILLER           PIC X(17) VALUE "Total Males    = ". 
+New input line:     02  FILLER           PIC X(17) VALUE "Total Males    = ". 
+
+53: Period    : . 
+    
+53: integer   : 02
+53: Keyword    : FILLER
+53: Found PIC    : PIC
+53: picstr xes-length   : X(17)
+53: Keyword    : VALUE
+53: dquote   : "Total Males    = "
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+    02  PrnMaleCount     PIC Z,ZZ9. 
+New input line:     02  PrnMaleCount     PIC Z,ZZ9. 
+
+54: period inside PIC-INITIAL   : . 
+    
+54: integer   : 02
+54: Outside ID state identifier : PrnMaleCount
+54: Found PIC    : PIC
+54: general pic  : Z,ZZ9
+
+New input line: 
+
+01  FemaleTotalLine. 
+New input line: 01  FemaleTotalLine. 
+
+56: period inside PIC-INITIAL   : . 
+
+
+56: integer   : 01
+56: Outside ID state identifier : FemaleTotalLine
+    02  FILLER           PIC X(17) VALUE "Total Females  = ". 
+New input line:     02  FILLER           PIC X(17) VALUE "Total Females  = ". 
+
+57: Period    : . 
+    
+57: integer   : 02
+57: Keyword    : FILLER
+57: Found PIC    : PIC
+57: picstr xes-length   : X(17)
+57: Keyword    : VALUE
+57: dquote   : "Total Females  = "
+char_literal: Dquote literal
+literal: Char literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+    02  PrnFemaleCount   PIC Z,ZZ9. 
+New input line:     02  PrnFemaleCount   PIC Z,ZZ9. 
+
+58: period inside PIC-INITIAL   : . 
+    
+58: integer   : 02
+58: Outside ID state identifier : PrnFemaleCount
+58: Found PIC    : PIC
+58: general pic  : Z,ZZ9
+ 
+New input line:  
+
+01  WorkTotals. 
+New input line: 01  WorkTotals. 
+
+60: period inside PIC-INITIAL   : . 
+ 
+
+60: integer   : 01
+60: Outside ID state identifier : WorkTotals
+    02  StudentCount     PIC 9(4) VALUE ZERO. 
+New input line:     02  StudentCount     PIC 9(4) VALUE ZERO. 
+
+61: Period    : . 
+    
+61: integer   : 02
+61: Outside ID state identifier : StudentCount
+61: Found PIC    : PIC
+61: picstr nine-length   : 9(4)
+61: Keyword    : VALUE
+61: Keyword    : ZERO
+WithoutAllLiteral: Special literal
+GNAME:gliteral
+    02  MaleCount        PIC 9(4) VALUE ZERO. 
+New input line:     02  MaleCount        PIC 9(4) VALUE ZERO. 
+
+62: period inside PIC-INITIAL   : . 
+    
+62: integer   : 02
+62: Outside ID state identifier : MaleCount
+62: Found PIC    : PIC
+62: picstr nine-length   : 9(4)
+62: Keyword    : VALUE
+62: Keyword    : ZERO
+WithoutAllLiteral: Special literal
+GNAME:gliteral
+    02  FemaleCount      PIC 9(4) VALUE ZERO. 
+New input line:     02  FemaleCount      PIC 9(4) VALUE ZERO. 
+
+63: period inside PIC-INITIAL   : . 
+    
+63: integer   : 02
+63: Outside ID state identifier : FemaleCount
+63: Found PIC    : PIC
+63: picstr nine-length   : 9(4)
+63: Keyword    : VALUE
+63: Keyword    : ZERO
+WithoutAllLiteral: Special literal
+GNAME:gliteral
+ 
+New input line:  
+
+PROCEDURE DIVISION. 
+New input line: PROCEDURE DIVISION. 
+
+65: period inside PIC-INITIAL   : . 
+ 
+
+65: Keyword    : PROCEDURE
+65: Keyword    : DIVISION
+Begin. 
+New input line: Begin. 
+
+66: period inside PIC-INITIAL   : . 
+
+66: Outside ID state identifier : Begin
+    OPEN INPUT StudentFile 
+New input line:     OPEN INPUT StudentFile 
+
+67: Period    : . 
+    
+  proc_item: Paragraph header
+67: Keyword    : OPEN
+67: Keyword    : INPUT
+67: Outside ID state identifier : StudentFile
+    OPEN OUTPUT ReportFile 
+New input line:     OPEN OUTPUT ReportFile 
+
+68: Inside ID SCOPE Keyword    : OPEN
+STMT: open
+68: Keyword    : OUTPUT
+68: Outside ID state identifier : ReportFile
+
+New input line: 
+
+    READ StudentFile 
+New input line:     READ StudentFile 
+
+70: Inside ID SCOPE Keyword    : READ
+STMT: open
+70: Outside ID state identifier : StudentFile
+      AT END SET EndOfStudentFile TO TRUE 
+New input line:       AT END SET EndOfStudentFile TO TRUE 
+
+71: Inside ID SCOPE Keyword    : AT
+71: Keyword    : END
+71: Keyword    : SET
+71: Outside ID state identifier : EndOfStudentFile
+71: Inside ID SCOPE Keyword    : TO
+71: Keyword    : TRUE
+    END-READ 
+New input line:     END-READ 
+
+72: Keyword    : END-READ
+STMT: set
+statement_list: proc statements
+reached here ...
+STMT: read
+    PERFORM UNTIL EndOfStudentFile 
+New input line:     PERFORM UNTIL EndOfStudentFile 
+
+73: Keyword    : PERFORM
+73: Keyword    : UNTIL
+73: Outside ID state identifier : EndOfStudentFile
+       ADD 1 TO StudentCount 
+New input line:        ADD 1 TO StudentCount 
+
+74: Inside ID SCOPE Keyword    : ADD
+GNAME:identifier_1 
+perform_options: until **********
+DUMPING CONDITION *************
+EndOfStudentFile
+DUMPING CONDITION *************
+74: integer   : 1
+literal: Signed n literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+from_arg_list: xval 
+74: Keyword    : TO
+74: Outside ID state identifier : StudentCount
+       IF Male  ADD 1 TO MaleCount 
+New input line:        IF Male  ADD 1 TO MaleCount 
+
+75: Inside ID SCOPE Keyword    : IF
+GNAME:identifier_1 
+to_arg_list: to_arg
+add_clause: add option 1 
+STMT: add
+75: Outside ID state identifier : Male
+75: Inside ID SCOPE Keyword    : ADD
+GNAME:identifier_1 
+75: integer   : 1
+literal: Signed n literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+from_arg_list: xval 
+75: Keyword    : TO
+75: Outside ID state identifier : MaleCount
+         ELSE   ADD 1 TO FemaleCount 
+New input line:          ELSE   ADD 1 TO FemaleCount 
+
+76: Inside ID SCOPE Keyword    : ELSE
+GNAME:identifier_1 
+to_arg_list: to_arg
+add_clause: add option 1 
+STMT: add
+statement_list: proc statements
+76: Keyword    : ADD
+76: integer   : 1
+literal: Signed n literal
+WithoutAllLiteral: Literal
+GNAME:gliteral
+from_arg_list: xval 
+76: Keyword    : TO
+76: Outside ID state identifier : FemaleCount
+       END-IF 
+New input line:        END-IF 
+
+77: Inside ID SCOPE Keyword    : END-IF
+GNAME:identifier_1 
+to_arg_list: to_arg
+add_clause: add option 1 
+STMT: add
+statement_list: proc statements
+Else clause found
+STMT: ifelse
+       READ StudentFile 
+New input line:        READ StudentFile 
+
+78: Keyword    : READ
+78: Outside ID state identifier : StudentFile
+         AT END SET EndOfStudentFile TO TRUE 
+New input line:          AT END SET EndOfStudentFile TO TRUE 
+
+79: Inside ID SCOPE Keyword    : AT
+79: Keyword    : END
+79: Keyword    : SET
+79: Outside ID state identifier : EndOfStudentFile
+79: Inside ID SCOPE Keyword    : TO
+79: Keyword    : TRUE
+       END-READ 
+New input line:        END-READ 
+
+80: Keyword    : END-READ
+STMT: set
+statement_list: proc statements
+reached here ...
+STMT: read
+    END-PERFORM 
+New input line:     END-PERFORM 
+
+81: Keyword    : END-PERFORM
+STMT: perform
+ 
+New input line:  
+
+    PERFORM PrintReportLines 
+New input line:     PERFORM PrintReportLines 
+
+83: Keyword    : PERFORM
+83: Outside ID state identifier : PrintReportLines
+ 
+New input line:  
+
+    CLOSE StudentFile, ReportFile 
+New input line:     CLOSE StudentFile, ReportFile 
+
+85: Inside ID SCOPE Keyword    : CLOSE
+85: Outside ID state identifier : StudentFile
+comma_opt: Found comma
+85: Inside ID SCOPE Identifier : ReportFile
+    STOP RUN. 
+New input line:     STOP RUN. 
+
+86: Inside ID SCOPE Keyword    : STOP
+STMT: close
+86: Keyword    : RUN
+ 
+New input line:  
+
+ 
+New input line:  
+
+PrintReportLines. 
+New input line: PrintReportLines. 
+
+89: period inside PIC-INITIAL   : . 
+ 
+ 
+
+STMT: stop
+STMT: perform
+    proc_item: Proc statements
+89: Outside ID state identifier : PrintReportLines
+    MOVE StudentCount TO PrnStudentCount 
+New input line:     MOVE StudentCount TO PrnStudentCount 
+
+90: Period    : . 
+    
+  proc_item: Paragraph header
+90: Keyword    : MOVE
+90: Outside ID state identifier : StudentCount
+90: Inside ID SCOPE Keyword    : TO
+GNAME:identifier_1 
+90: Outside ID state identifier : PrnStudentCount
+    MOVE MaleCount    TO PrnMaleCount 
+New input line:     MOVE MaleCount    TO PrnMaleCount 
+
+91: Inside ID SCOPE Keyword    : MOVE
+GNAME:identifier_1 
+to_arg_list: to_arg
+STMT: move
+91: Outside ID state identifier : MaleCount
+91: Inside ID SCOPE Keyword    : TO
+GNAME:identifier_1 
+91: Outside ID state identifier : PrnMaleCount
+    MOVE FemaleCount  TO PrnFemaleCount 
+New input line:     MOVE FemaleCount  TO PrnFemaleCount 
+
+92: Inside ID SCOPE Keyword    : MOVE
+GNAME:identifier_1 
+to_arg_list: to_arg
+STMT: move
+92: Outside ID state identifier : FemaleCount
+92: Inside ID SCOPE Keyword    : TO
+GNAME:identifier_1 
+92: Outside ID state identifier : PrnFemaleCount
+ 
+New input line:  
+
+    WRITE PrintLine FROM HeadingLine 
+New input line:     WRITE PrintLine FROM HeadingLine 
+
+94: Inside ID SCOPE Keyword    : WRITE
+GNAME:identifier_1 
+to_arg_list: to_arg
+STMT: move
+94: Outside ID state identifier : PrintLine
+94: Inside ID SCOPE Keyword    : FROM
+94: Outside ID state identifier : HeadingLine
+            AFTER ADVANCING PAGE     
+New input line:             AFTER ADVANCING PAGE     
+
+95: Inside ID SCOPE Keyword    : AFTER
+GNAME:identifier_1 
+before_after: AFTER
+95: Keyword    : ADVANCING
+95: Keyword    : PAGE
+found before after advancing.
+    WRITE PrintLine FROM StudentTotalLine  
+New input line:     WRITE PrintLine FROM StudentTotalLine  
+
+96: Keyword    : WRITE
+STMT: write
+96: Outside ID state identifier : PrintLine
+96: Inside ID SCOPE Keyword    : FROM
+96: Outside ID state identifier : StudentTotalLine
+            AFTER ADVANCING 2 LINES 
+New input line:             AFTER ADVANCING 2 LINES 
+
+97: Inside ID SCOPE Keyword    : AFTER
+GNAME:identifier_1 
+before_after: AFTER
+97: Keyword    : ADVANCING
+97: integer   : 2
+97: Keyword    : LINES
+found before after advancing.
+    WRITE PrintLine FROM MaleTotalLine 
+New input line:     WRITE PrintLine FROM MaleTotalLine 
+
+98: Keyword    : WRITE
+STMT: write
+98: Outside ID state identifier : PrintLine
+98: Inside ID SCOPE Keyword    : FROM
+98: Outside ID state identifier : MaleTotalLine
+            AFTER ADVANCING 2 LINES 
+New input line:             AFTER ADVANCING 2 LINES 
+
+99: Inside ID SCOPE Keyword    : AFTER
+GNAME:identifier_1 
+before_after: AFTER
+99: Keyword    : ADVANCING
+99: integer   : 2
+99: Keyword    : LINES
+found before after advancing.
+    WRITE PrintLine FROM FemaleTotalLine 
+New input line:     WRITE PrintLine FROM FemaleTotalLine 
+
+100: Keyword    : WRITE
+STMT: write
+100: Outside ID state identifier : PrintLine
+100: Inside ID SCOPE Keyword    : FROM
+100: Outside ID state identifier : FemaleTotalLine
+            AFTER ADVANCING 2 LINES. 
+New input line:             AFTER ADVANCING 2 LINES. 
+
+101: Inside ID SCOPE Keyword    : AFTER
+GNAME:identifier_1 
+before_after: AFTER
+101: Keyword    : ADVANCING
+101: integer   : 2
+101: Keyword    : LINES
+found before after advancing.
+
+New input line: 
+
+103: period inside PIC-INITIAL   : . 
+
+
+STMT: write
+    proc_item: Proc statements
+.... Reached program definition .....
+.... Reached nested prog list .....
+.... Reached the start node .....
+Dumping Project :
+File Name : 
+Program Name: 
+Identification Division: 
+Program name :StudentNumbersReport
+Common-Initial:undefined 
+Author: Michaelhe student record file Students.Dat  Records in this file 
+
+Environment Division : 
+Input-Output Section : 
+File Control : 
+File name :StudentFile
+Optional:False
+Assign to: "STUDENTS.DAT"
+Organization :Line Sequential
+
+
+File name :ReportFile
+Optional:False
+Assign to: "STUDENTS.RPT"
+Organization :Line Sequential
+
+
+Data Division: 
+File Section : 
+File Description: 
+FD  Name : StudentFile
+1:	StudentDetails	
+    88:	EndOfStudentFile	HIGHVALUES	
+    2:	StudentId	Picture : 9(7)		
+    2:	StudentName	
+        3:	Surname	Picture : X(8)		
+        3:	Initials	Picture : XX		
+    2:	DateOfBirth	
+        3:	YOBirth	Picture : 9(4)		
+        3:	MOBirth	Picture : 9(2)		
+        3:	DOBirth	Picture : 9(2)		
+    2:	CourseCode	Picture : X(4)		
+    2:	Gender	Picture : X		
+        88:	Male	"M", "m"	
+File Description: 
+FD  Name : ReportFile
+1:	PrintLine	Picture : X(40)		
+Working storage section : 
+1:	HeadingLine	Picture : X(21)		"  Record Count Report"	
+1:	StudentTotalLine	
+    2:	FILLER	Picture : X(17)		"Total Students = "	
+    2:	PrnStudentCount	Picture : Z,ZZ9		
+1:	MaleTotalLine	
+    2:	FILLER	Picture : X(17)		"Total Males    = "	
+    2:	PrnMaleCount	Picture : Z,ZZ9		
+1:	FemaleTotalLine	
+    2:	FILLER	Picture : X(17)		"Total Females  = "	
+    2:	PrnFemaleCount	Picture : Z,ZZ9		
+1:	WorkTotals	
+    2:	StudentCount	Picture : 9(4)		ZEROS	
+    2:	MaleCount	Picture : 9(4)		ZEROS	
+    2:	FemaleCount	Picture : 9(4)		ZEROS	
+Procedure Division: 
+Paragraph : Begin{
+    Open statement :
+    Open statement :
+    Read statement :
+    // Perform statement 
+    while ( !(EndOfStudentFile)) {
+        Add statement :
+        if(Male) {
+            Add statement :
+        } else {
+            Add statement :
+        }
+        Read statement :
+    }
+    // Perform statement 
+    // from para to para. 
+    call: PrintReportLines
+    Close statement :
+    Stop statement :
+}
+Paragraph : PrintReportLines{
+    PrnStudentCount = StudentCount;      \\Move statement 
+    PrnMaleCount = MaleCount;      \\Move statement 
+    PrnFemaleCount = FemaleCount;      \\Move statement 
+    Write statement :
+    Write statement :
+    Write statement :
+    Write statement :
+}
+Total execution time (ms) : 2.867000

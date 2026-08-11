@@ -1,0 +1,13 @@
+./../cob15 -ffree Acme99.CBL
+./../cob15 -ffree DriverProg.cbl
+./../cob15 -ffree Seq2Direct.CBL
+./../cob15 -ffree getcustomeraddress.cbl
+./../cob15 -ffree DateDriver.cbl
+./../cob15 -ffree Fickle.cbl
+./../cob15 -ffree MultiplyNums.cbl
+./../cob15 -ffree Steadfast.cbl
+./../cob15 -ffree getpostage.cbl
+./../cob15 -ffree DayDiffDriver.cbl
+./../cob15 -ffree POSTAGE-RATE.CBL
+./../cob15 -ffree ValiDate.cbl
+./../cob15 -ffree sfbymail.cbl
