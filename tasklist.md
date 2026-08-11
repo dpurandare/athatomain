@@ -620,7 +620,80 @@ real instead of by inspection:
 
 ---
 
-## 8. Suggested order of work
+## 8. Code quality hardening (from `review.md`)
+
+Everything above is about missing *features* — a statement that doesn't
+generate the right thing, a runtime method that's a stub. This section is
+different: it's about the health of code that otherwise works, surfaced by
+a dedicated code-quality pass (`review.md`, full narrative there). None of
+these block a COBOL program from translating correctly; all of them make
+the codebase more fragile or harder to trust as it grows. Treat as
+opportunistic — fold into other work touching the same files rather than
+scheduling a dedicated pass, except where noted.
+
+### 8.1 Memory safety
+- [ ] **Run a leak checker (valgrind or ASan)** against `athatomain` on a
+      representative sample once section 6's smoke test exists (needs a
+      working end-to-end run to check). Resolves a real open question:
+      `ast/`, `proc/`, `jgen/`, `global.cpp` currently show 218 `new` vs.
+      216 `delete` — not proof of a leak (conditional paths can explain a
+      small gap), but not proof of safety either. Nobody has verified this
+      empirically.
+- [ ] **55 empty-body copy constructors** across `proc/*.cpp`/`ast/*.cpp` —
+      pattern `CobStmtX::CobStmtX(const CobStmtX& orig) { }`, declared,
+      copies zero members (example: `proc/CobStmtEvaluate.cpp`). Harmless
+      today only because everything is heap-allocated and passed by
+      pointer; a landmine if any of these 55 ever gets passed by value.
+      Either implement proper member-wise copies or explicitly `= delete`
+      them so an accidental pass-by-value fails to *compile* instead of
+      silently corrupting state at runtime.
+
+### 8.2 Error handling & diagnostics
+- [ ] **Decide the C++ side's error-handling strategy.** Currently one
+      `try`/`catch` block exists in the entire `ast`/`proc`/`jgen`/`util`/
+      `analysis` tree; everything else is null checks and silent
+      fallthrough. At minimum, decide where parse/generation errors should
+      surface to the user rather than silently producing incomplete or
+      wrong output — this matters more as real samples start exposing
+      edge cases the parser wasn't built for.
+- [ ] **Pick one logging mechanism and drop the other.** `dbg_print()` is
+      fully wired up in `cobmain.c` (`debug_level`, `DBG_TRACE`, the `-d`
+      flag path) but is called **zero times** anywhere in the AST/generator
+      code — `cout <<` (≈200 uses across `proc/` and `ast/`) is what's
+      actually used for tracing/debug output. Having both a
+      defined-but-unused facility and 200 raw `cout` calls is worse than
+      committing to one.
+
+### 8.3 Codegen robustness
+- [ ] **Grep for more C/C++-syntax-leaking-into-Java bugs** of the same
+      shape as the `bool`/`boolean` one already found and fixed in
+      `proc/CobStmtSearch.cpp` (section 1.3/2). That bug is Java that
+      fails to compile on line one — not a subtle semantics error — and it
+      went unnoticed for the tool's whole history simply because nothing
+      had ever compiled the output. Now that section 6's smoke test will
+      start doing that routinely, treat every `javac` failure as a prompt
+      to check the *surrounding* generated lines too, not just the one
+      that failed — this class of bug is cheap to find with a compiler in
+      the loop and was undetectable without one.
+- [ ] **Longer-term design question, not urgent:** whether the raw
+      `stringstream`-concatenation codegen approach used throughout
+      `proc/*.cpp` should eventually move to something with syntax
+      awareness. Not a prerequisite for anything else in this document —
+      flagging as a question worth revisiting once enough real bugs of the
+      kind above have been found to judge whether they're a pattern or
+      were one-offs.
+
+### 8.4 Code style consistency
+- [ ] **Mixed naming conventions within the same files** —
+      `delete_gnamelist()`/`dump_value()` (snake_case) alongside
+      `addStatement()`/`assignDataTypes()` (camelCase) in the same `.cpp`.
+      Cosmetic and low priority; pick a convention for new code and drift
+      the codebase toward it opportunistically rather than a dedicated
+      rename pass.
+
+---
+
+## 9. Suggested order of work
 
 1. ~~Section 1.3's compile-blocking items~~ — **done.** The correct runtime
    library is in the repo, compiles clean, and a real historical output
@@ -644,6 +717,16 @@ real instead of by inspection:
    by what the samples actually need (e.g., if no sample uses `COPY`,
    copybook support can wait).
 6. **Section 7** — build/CI hardening once the pipeline is proven.
+7. **Section 8 — not a phase, weave it in throughout.** The moment section
+   6's smoke test exists, run the leak checker (8.1) alongside it. The
+   moment a `javac` failure shows up during sections 3–5, spend the extra
+   minute checking neighboring lines for the same bug class (8.3). Fix a
+   copy constructor (8.1) or a naming inconsistency (8.4) whenever you're
+   already in that file for an unrelated reason. The one item in section 8
+   worth a deliberate scheduling decision rather than opportunistic
+   pickup is 8.2 (pick a logging mechanism, decide the error-handling
+   strategy) — that's a small, contained decision worth making once,
+   early, rather than accreting more inconsistency while it's undecided.
 
 ---
 

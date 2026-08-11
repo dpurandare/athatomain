@@ -146,8 +146,10 @@ was missing.
 
 ## Suggested actions (candidates for tasklist.md)
 
-None of these are done yet — listed here as raw material for whoever
-triages them into `tasklist.md` proper, not as a parallel tracker:
+**Merged into `tasklist.md` section 8 ("Code quality hardening") and
+section 9's order-of-work.** Track completion there — this list is kept
+below as the review's own record of what it recommended, not as a live
+checklist; don't check items off here.
 
 - [ ] Build `athatomain` itself in this environment and run it against a
       real sample (`tasklist.md` section 6's smoke test) — the single
