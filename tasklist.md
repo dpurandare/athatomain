@@ -46,6 +46,13 @@ still unproven is `athatomain` itself — the C++ tool has not yet been built
 and run against a sample in this repo to confirm *it* produces that same
 kind of output. That's the next concrete step (section 6).
 
+**Third update:** there's a third repo in this project, `dpurandare/AthatoUI`
+— a Qt desktop IDE that drives `athatomain` as a subprocess and displays
+the generated Java. It confirms this tool's CLI contract from a real
+external consumer's point of view rather than just this repo's own CLI
+help text — see the new "The Athato project" section in `README.md` and
+section 2.1 below for what that contract implies.
+
 ---
 
 ## 1. Translation strategy & mechanism
@@ -313,6 +320,47 @@ every sample's pass/fail is tracked automatically instead of by hand.
       only" explicitly (recommended, since that's the actual goal) and
       remove the dead constants, or leave a one-line note that C#/C++ are
       aspirational and out of scope for now.
+
+### 2.1 CLI contract with `AthatoUI` (the project's desktop front end)
+
+`dpurandare/AthatoUI` is a Qt IDE that drives this tool as a subprocess —
+see the new "The Athato project" section in `README.md`. Its own README
+documents its invocation precisely, which doubles as the closest thing
+this repo has to a real external consumer's expectations of the CLI:
+
+```
+athatomain -f<free|fixed> -t<target folder> -x <source file>
+```
+
+- [x] **Confirmed: `athatomain` does not need to create the target
+      directory.** `AthatoUI` creates `<project>/java` itself
+      (`QDir::mkdir`) before launching the process and passes that full,
+      already-existing path via `-t`. No action needed here, just noting
+      it so nobody adds unnecessary directory-creation logic on this side
+      assuming otherwise.
+- [ ] **`-t`'s argument is passed inconsistently on the `AthatoUI` side**
+      — `compileFile()` joins it as one token (`"-t"+path`), `buildAll()`
+      passes it as two (`"-t" << path`). Checked against `cobmain.c`'s
+      `getopt(argc, argv, "f:t:i:dagxhc:")`: standard `getopt` accepts an
+      option's argument either attached or as the next token, so both
+      forms should parse identically and this is very likely **not** a
+      bug on `athatomain`'s side. Flagging rather than closing because
+      it's unverified against an actual build — confirm once section 6's
+      smoke test exists by trying both invocation styles. If both work as
+      expected, this is purely an `AthatoUI`-side cleanup item, not an
+      `athatomain` one.
+- [ ] **Once section 6 has a working build, do one real `AthatoUI` →
+      `athatomain` → generated-Java round trip** (not just the
+      `samples/`-driven CLI invocations already planned) — it's the only
+      way to confirm the two repos' CLI contract actually holds beyond
+      what's true on paper. `AthatoUI`'s own README has a "Known
+      limitations" section (hard-coded `/Users/Deepak/Downloads` watch
+      path, blocking `waitForFinished()` conversion, unimplemented
+      Open/Close Project actions, unversioned `ws.conf` format, Qt 6
+      unverified) that's out of scope for *this* repo's task list, but
+      worth tracking the same way once/if `AthatoUI` gets push access and
+      its own `tasklist.md` — ask before starting that, it's a separate
+      repo and a separate scope decision.
 
 ---
 
