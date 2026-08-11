@@ -356,11 +356,26 @@ athatomain -f<free|fixed> -t<target folder> -x <source file>
       what's true on paper. `AthatoUI`'s own README has a "Known
       limitations" section (hard-coded `/Users/Deepak/Downloads` watch
       path, blocking `waitForFinished()` conversion, unimplemented
-      Open/Close Project actions, unversioned `ws.conf` format, Qt 6
-      unverified) that's out of scope for *this* repo's task list, but
-      worth tracking the same way once/if `AthatoUI` gets push access and
-      its own `tasklist.md` — ask before starting that, it's a separate
-      repo and a separate scope decision.
+      Open/Close Project actions, unversioned `ws.conf` format) that's out
+      of scope for *this* repo's task list, but worth tracking the same
+      way once/if `AthatoUI` gets push access and its own `tasklist.md` —
+      ask before starting that, it's a separate repo and a separate scope
+      decision.
+- [x] **Qt 6 build attempted, confirmed to fail — root cause identified.**
+      `cobolhighlighter.cpp`/`.h` and `javahighlighter.cpp`/`.h` use
+      `QRegExp` throughout (10 call sites in each `.cpp`) — a class removed
+      outright in Qt 6 in favor of `QRegularExpression`. This isn't a
+      drop-in rename: `QRegExp::indexIn()`/`matchedLength()` and
+      `QRegularExpression::match()`/`QRegularExpressionMatch` have
+      different APIs and different capture-group semantics, so every
+      highlighting rule in both files needs rewriting, not just a type
+      swap — matching what "drastic changes" turned out to mean in
+      practice. `AthatoUI`'s own README already flagged two smaller Qt 6
+      issues (`QProcess::error` via string-based `SIGNAL()`,
+      `QApplication::setColorSpec()`) but not this one — it's the real
+      blocker. Same scope note as above: an `AthatoUI`-repo fix, not an
+      `athatomain` one; flagging here since it came up during this repo's
+      review of the sibling project.
 
 ---
 

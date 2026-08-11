@@ -19,13 +19,12 @@ library contract, and a suggested order of work).
 
 ## The Athato project
 
-`athatomain` is the command-line core of a larger toolchain spanning three
-repositories:
+`athatomain` is the command-line core of a larger toolchain. Two
+repositories make up the project:
 
 | Repo | Role |
 |---|---|
-| **[`athatomain`](.)** (this repo) | The C++ analyzer/generator itself — everything described below. |
-| **[`AthJavaLib`](https://github.com/dpurandare/AthJavaLib)** | Source of the Java runtime library generated code compiles and runs against. Vendored into this repo at [`runtime/com/athato/`](runtime/com/athato/) — see [Samples & runtime library](#samples--runtime-library). |
+| **[`athatomain`](.)** (this repo) | The C++ analyzer/generator, plus the Java runtime library generated code runs against (vendored in full at [`runtime/com/athato/`](runtime/com/athato/) — see [Samples & runtime library](#samples--runtime-library)). |
 | **[`AthatoUI`](https://github.com/dpurandare/AthatoUI)** | A Qt desktop IDE ("Ath10", branded *COBOL-Java Modernize*) — workspace/project management, a COBOL editor with syntax highlighting, one-click *Compile*/*Build All*, and a panel listing the generated Java. It does not do any analysis or generation itself; it drives `athatomain` as a child process (see [CLI contract with AthatoUI](#cli-contract-with-athatoui) below) and displays the results. |
 
 `athatomain` has no knowledge of `AthatoUI` and works standalone from the
