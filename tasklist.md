@@ -29,10 +29,17 @@ cluster of specific unhandled clauses/branches inside those `gen()` methods,
 (b) the generator's own configuration/wiring layer (`jgen/JGenConfig`,
 package names, entry-point selection), (c) COBOL features the parser doesn't
 attempt at all yet (COPY/copybooks, OCCURS edge cases, nested programs), and
-(d) the fact that none of this has ever been exercised end-to-end: there is
-no runtime library checked in, no sample `.cbl` in the repo, and no test
-harness, so we don't yet know which of the "working" code paths actually
-produce compilable Java.
+(d) the fact that none of this has ever been exercised end-to-end.
+
+**Update:** (d) is now partially addressed — `samples/` (COBOL test
+programs, several with hand-written reference Java translations already
+sitting next to them) and `runtime/fileio/` (the Java runtime library) are
+both in the repo as of this revision. Reading the actual runtime library
+turned up two **compile-blocking mismatches** against what the generator
+emits (package name, and the arity of `DspFieldData.setVal`) — see section
+1.3. So "no test harness" is still true, and is now the most valuable next
+step, but "we don't know which code paths produce compilable Java" has a
+concrete first answer: none will, until those two mismatches are fixed.
 
 ---
 
@@ -80,70 +87,132 @@ implementations are marked `// TODO` and just emit an empty node (see
 cheaper, lower-risk place to validate AST correctness against real COBOL
 before investing further in the generator — see section 6.
 
-### 1.3 The Java runtime library contract (this is the part you need to reconcile with your library)
+### 1.3 The Java runtime library contract — reconciled against the real library
 
-The generator was clearly written **against a specific runtime library** —
-it hardcodes the package names `com.athato.util.*` and
-`com.athato.fileio.*` as imports (see `proc/CobStmtAccept.cpp`,
-`CobStmtDelete.cpp`, `CobStmtInitialize.cpp`, `CobStmtPerform.cpp`,
-`CobStmtSort.cpp`, `CobStmtString.cpp`, `CobStmtUnstring.cpp`,
-`CobStmtWrite.cpp`, `ast/CobFieldRecord.cpp`, `CobFileDescription.cpp`,
-`CobFileSection.cpp`, `CobWorkingStorageSection.cpp`) and emits calls
-against specific runtime types and methods. **When you locate your Java
-library, the first job is to diff its actual API against this inferred
-contract**, not to guess. Below is everything the current generator assumes
-exists, gathered from the generated-code snippets in the C++ source:
+**Update:** the runtime library has been located and is now in this repo at
+`runtime/fileio/` (package `fileio`, 9 classes, ~520 lines total — sourced
+from `dpurandare/cobolsamp/round3/fileio`). It is real working code, but it
+is an **earlier and noticeably smaller** iteration than what the C++
+generator assumes. This section originally listed an *inferred* contract
+reverse-engineered purely from generator-side snippets; that guess is now
+replaced with an actual diff against `runtime/fileio/*.java`. Two of the
+mismatches below are not just missing features — they mean **generated Java
+will not compile against this library today**, so this is the real blocker
+for the section-6 smoke test, ahead of any COBOL-feature work.
 
-**Field / data-item wrapper type** (whatever Java type backs a COBOL
-elementary or group item — inferred from `CobStmtMove::gen`,
-`CobFieldRecord.cpp`):
-- [ ] `.copy(other)` — used for `MOVE CORRESPONDING` and group-to-group MOVE
-- [ ] `.setVal(value, boolean)` — used for MOVE of a COBOL special register /
-      figurative constant (TRUE/FALSE etc.)
-- [ ] `.fill(value)` — used for `MOVE ... TO ... ALL`
-- [ ] plain `=` assignment is used for the simple elementary-to-elementary
-      case, implying either the wrapper overloads assignment semantics via a
-      raw value, or (more likely, since Java has no operator overloading)
-      **the field type for that path is a Java primitive/String, not the
-      wrapper** — this ambiguity needs resolving once the real library is in
-      hand (see task 3.4 below).
-- [ ] `.initialize(...)` — used for the `INITIALIZE` statement
-      (`CobStmtInitialize.cpp`)
+**Runtime classes, as they actually exist:**
 
-**Inter-program call support** (`proc/CobStmtCall.cpp`):
-- [ ] Every generated COBOL "program" is expected to be a Java class with a
-      no-arg constructor, a `.run()` method (or `.perform()` for the main
-      class — both names are used, see `CobProcedureDivision::generate()`
-      vs. `CobStmtCall::gen()`; **this inconsistency itself is a task**, see
-      3.5) and an `.addParam(CallParam)` method.
-- [ ] `CallParam` — constructed as `new CallParam(value, isCopy)`, where
-      `isCopy` is `true` for `BY CONTENT` and `false` for `BY REFERENCE` /
-      default.
+| Class | Role | Key members |
+|---|---|---|
+| `DspFieldData` | elementary/group field wrapper | `setVal(String)`, `getval()`, `read/write(BufferedReader/Writer)`, `dump()`, `addchild()`/`children` (group nesting), `intValue`/`doubleValue`/`valueStr` by `dataType` |
+| `DspDataRecord` | ordered list of `DspFieldData` (one record layout) | `addField`, `getField`, `readRecord2`, `writeRecord2`, `dump` |
+| `DspDataItem` | ordered list of `DspDataRecord` | `addRecord`, `read`, `write`, `dump` |
+| `DspFileObject` | file handle | `ACCESSMODE{UNDEFINED,READ,WRITE,READ_WRITE}`, `getReader()`/`getWriter()` (plain `FileReader`/`FileWriter`, **line/text based**), `close()` |
+| `DspDataTypes` | type-code constants | `CB_NULL, CB_INT, CB_FLOAT, CB_CHRPTR, CB_ADDRESS, CB_BOOLEAN` |
+| `DspConstants` | figurative constants | `SPACES`, `ZEROS` (2 constants only) |
+| `ImplicitFunctions` | intrinsic functions | `get(int, DspFieldData)` — **date/time functions only** (CURRENT-DATE family); no string/numeric intrinsic functions |
+| `CobUtil` | misc helper | `initialize(...)` — **method body is empty**, literally `// implement ...` |
+| `ReplacingItem` | data holder for INSPECT REPLACING | 2 public fields, no logic |
 
-**String-handling helper types** (referenced in `CobStmtInspect.cpp`,
-`CobStmtString.cpp`, `CobStmtUnstring.cpp`, `CobStmtSort.cpp`,
-`CobStmtStart.cpp`):
-- [ ] `BeforeAfterItem`, `ReplacingItem`, `TallyingItem`, `ConvertingItem`,
-      `StringInspector` — support `INSPECT ... TALLYING/REPLACING/CONVERTING`
-- [ ] `StartOptions`, `KeyType` — support `START` / indexed/keyed file access
+**Mismatches vs. what the generator (C++ side) currently emits — fix these
+before anything will compile:**
 
-**File I/O** (`com.athato.fileio.*`, referenced from `CobFileDescription`,
-`CobFileSection`, `CobStmtDelete/String/Unstring/Write`):
-- [ ] A file-handle type supporting OPEN/CLOSE/READ/WRITE/REWRITE/DELETE
-      against sequential (and eventually indexed/relative) organizations —
-      no concrete class name is visible from the generator side alone
-      because these statements' `gen()` bodies mostly emit `// implement...`
-      placeholders (see 3.3).
+- [ ] **Package name mismatch (compile-blocking).** The library declares
+      `package fileio;` (one flat package, no `util` sub-package). The
+      generator emits `import com.athato.util.*;` and
+      `import com.athato.fileio.*;` (see the file list in the original
+      version of this section, still valid as a reference for *where* those
+      imports are emitted: `proc/CobStmtAccept.cpp`, `CobStmtDelete.cpp`,
+      `CobStmtInitialize.cpp`, `CobStmtPerform.cpp`, `CobStmtSort.cpp`,
+      `CobStmtString.cpp`, `CobStmtUnstring.cpp`, `CobStmtWrite.cpp`,
+      `ast/CobFieldRecord.cpp`, `CobFileDescription.cpp`,
+      `CobFileSection.cpp`, `CobWorkingStorageSection.cpp`). **Decision
+      needed:** either (a) repoint every `addextInclude(...)` call in those
+      files to `import fileio.*;` and put the generated classes under a
+      matching source root, or (b) split/repackage the library into
+      `com.athato.util` + `com.athato.fileio` to match the generator.
+      Recommend (a) — the library is small and already consistent
+      internally; don't fragment 9 classes into two packages for no
+      functional reason. Whichever is chosen, do it once and update this
+      file.
+- [ ] **`setVal` arity mismatch (compile-blocking).** Generator emits the
+      two-argument form `lhs.setVal(rhs, true)` for figurative-constant
+      MOVE (`proc/CobStmtMove.cpp`, search `setVal(`). The library only has
+      **`setVal(String pval)`** — one argument, no boolean (`DspFieldData`
+      line 32). Either add the overload to `DspFieldData` or change the
+      generator to call the one-arg form and handle the figurative-constant
+      case differently (e.g. resolve the constant to its string form in C++
+      before emitting the call, since `DspConstants` only has 2 members
+      today anyway — see next point).
+- [ ] **No `.copy(other)` or `.fill(value)` methods on `DspFieldData`** —
+      the generator emits both (`CobStmtMove::gen`, corresponding-move and
+      `MOVE ... ALL` cases) but neither exists on the actual field type.
+      Needs adding to `DspFieldData`, including the group-vs-elementary
+      semantics `.copy()` implies (copy each child field by matching name/
+      position — COBOL "MOVE CORRESPONDING" semantics).
+- [ ] **`DspConstants` only defines `SPACES` and `ZEROS`.** COBOL has more
+      figurative constants (`HIGH-VALUE(S)`, `LOW-VALUE(S)`, `QUOTE(S)`,
+      `NULL`, etc.) — audit `mangleSpecialDataType()` /
+      `gen_special_literal()` in `util/genutil.cpp` (C++ side) for the full
+      set the parser recognizes, and make sure the library covers all of
+      them, not just the two most common.
+- [ ] **`CallParam` does not exist at all** in the library, but
+      `proc/CobStmtCall.cpp` generates `new CallParam(value, isCopy)` and
+      `prgN.addParam(...)` for every `CALL ... USING`. Every generated
+      program class is also assumed to expose `.run()` (called from
+      `CobStmtCall::gen()`) — no base class or interface for "a callable
+      COBOL program" exists in the library yet. This is the biggest single
+      gap for making `calling-subprogram`/`direct-access` samples work —
+      see `samples/calling-subprogram/` for exactly the call shapes that
+      need to work (`CALL "X" USING BY CONTENT ..., BY REFERENCE ...`,
+      `GIVING`/`RETURNING`).
+- [ ] **String-handling helper types the generator references don't exist**
+      — `BeforeAfterItem`, `TallyingItem`, `ConvertingItem`,
+      `StringInspector` (used by `CobStmtInspect.cpp`) and `StartOptions`,
+      `KeyType` (used by `CobStmtSort.cpp`/`CobStmtStart.cpp`) are all
+      absent. Only `ReplacingItem` exists, and it's a bare data holder (2
+      fields, no behavior) — `INSPECT` codegen currently has nowhere to
+      call into for the actual tallying/replacing/converting logic.
+- [ ] **`CobUtil.initialize()` is an empty stub** — so even where the
+      generator correctly emits a call to it (`INITIALIZE` statement
+      support), it's a no-op at runtime today regardless of what the C++
+      side does. This needs an actual implementation: reset each field to
+      its class-appropriate default (SPACES for alphanumeric, ZEROS for
+      numeric) honoring `REPLACING`/`filler` rules.
+- [ ] **`DspFileObject` is sequential/text-only** — `getReader()`/
+      `getWriter()` wrap plain `FileReader`/`FileWriter`
+      (line-oriented). There is no support for fixed-length binary records,
+      indexed (keyed) access, or relative-record access. This matches
+      `samples/direct-access/` and `samples/sort-merge/` needing more than
+      this class currently offers — expect this to be the largest runtime
+      *design* gap (not just a missing method) once those samples are
+      driven end-to-end.
+- [ ] **No numeric/COMP-3 (packed decimal) representation** — `DspFieldData`
+      stores numbers as Java `int`/`double` (`intValue`/`doubleValue`).
+      COBOL fixed-point decimal semantics (exact digit/scale arithmetic,
+      `ROUNDED`, `ON SIZE ERROR`) don't map cleanly onto `double`; likely
+      needs `BigDecimal` internally once arithmetic-heavy samples
+      (`tables/`, `sort-merge/`) are exercised. Flagging here since it's a
+      runtime-library decision, not a generator one.
 
-**Deliverable for this section:**
-- [ ] Once you have the Java library, write `docs/runtime-contract.md`
-      capturing the *actual* class/method signatures, and reconcile every
-      bullet above against it (rename on the generator side if the library
-      disagrees — the library is very likely the source of truth since you
-      built it deliberately).
-- [ ] Add the library's compiled jar (or its source, if you want it in-repo)
-      as a build dependency for the generated-code compile/run step used in
-      section 6's test harness.
+**What's *not* wrong / can stay as-is:**
+- The group/elementary field hierarchy (`DspFieldData.children`,
+  `addchild()`, `accumulate_length()`) is a reasonable, working model for
+  nested COBOL group items and record layouts — matches what the AST side
+  (`CobFieldRecord`) needs to hand off.
+- `ImplicitFunctions` is a fine, small, working start for
+  `FUNCTION CURRENT-DATE`-style intrinsics — just needs more functions as
+  samples demand them (string functions like `FUNCTION TRIM`,
+  `FUNCTION UPPER-CASE` are used nowhere yet but are common in real COBOL).
+
+**Next step for this section:**
+- [ ] Once the package-name and `setVal` arity decisions above are made,
+      pick one trivial sample (recommend `samples/beginner/MULTIPLIER.CBL`
+      — it already has a hand-written reference translation at
+      `samples/beginner/Multiplier.java` to compare against) and hand-trace
+      what `athatomain -x` would need to emit to compile against
+      `runtime/fileio` as it stands today. That trace will surface any
+      remaining mismatches faster than further static reading.
 
 ---
 
@@ -267,12 +336,18 @@ Every statement class already has a `gen()` — this section lists the
       revisit after that.
 
 ### 3.4 Data movement / arithmetic
-- [ ] **Resolve the MOVE assignment-vs-wrapper ambiguity** noted in 1.3:
-      `CobStmtMove::gen()` emits plain `lhs = rhs;` for simple elementary
-      moves but `lhs.copy(rhs)` for group/CORRESPONDING moves
-      (`proc/CobStmtMove.cpp:130-149`) — confirm both are valid against the
-      real field-wrapper type once available; today this is untested
-      against a real Java compiler.
+- [x] **MOVE assignment-vs-wrapper ambiguity — now confirmed, not just
+      suspected.** `CobStmtMove::gen()` emits plain `lhs = rhs;` for simple
+      elementary moves but `lhs.copy(rhs)` for group/CORRESPONDING moves
+      (`proc/CobStmtMove.cpp:130-149`). Now that `runtime/fileio` is in the
+      repo: `DspFieldData` has **no `.copy()` method at all**, so the
+      group/CORRESPONDING path is confirmed broken, not just unverified
+      (see section 1.3). The plain-`=` path's validity still depends on
+      whether elementary fields end up typed as `DspFieldData` (in which
+      case `=` reassigns the reference, not the value — almost certainly
+      wrong) or as a raw Java primitive/`String` (in which case `=` is
+      fine). Resolve this typing question before writing the `.copy()`
+      implementation, since it affects both.
 - [ ] Audit `CobStmtCompute`, `CobStmtAdd`, `CobStmtSubtract`,
       `CobStmtMultiply`, `CobStmtDivide` for `ON SIZE ERROR` /
       `NOT ON SIZE ERROR` clause coverage and rounding (`ROUNDED`) — these
@@ -356,20 +431,51 @@ plan to bring in real target COBOL programs and the runtime Java library,
 set up the harness now so every fix above is verified against something
 real instead of by inspection:
 
-- [ ] Create a `samples/` (or `testdata/`) directory; add the target COBOL
-      program(s) once located, smallest/simplest first.
-- [ ] Add the Java runtime library to the repo (as source or a vendored
-      jar) once located, under e.g. `runtime/` — with a note on how it's
-      built/packaged so `javac`/`java` can find it.
+- [x] **`samples/` added** — sourced from `dpurandare/cobolsamp`, organized
+      by feature area exactly as it arrived (10 topic folders +
+      `prg/`): `beginner/`, `calling-subprogram/`, `direct-access/`,
+      `initialfiles/`, `report-write/`, `selection-interaction/`,
+      `sequentialaccess/`, `sort-merge/`, `string-handling/`, `tables/`,
+      `prg/`. Left out: `bak/`/`bak2/` (near-duplicates of what's already
+      in the topic folders — only unique survivors were `hello.cbl`,
+      `evalsamp.CBL`, `movesamp.CBL`, none copied yet, grab from
+      `dpurandare/cobolsamp` directly if wanted later) and a handful of
+      compiled GnuCOBOL binaries that were sitting alongside the sources in
+      `sort-merge/` (`AromaSalesRpt`, `InputSORT`, `BestSellers` — build
+      artifacts, not source). **Bonus:** most `.cbl`/`.CBL` files already
+      have a **hand-written reference `.java` translation sitting right next
+      to them** (e.g. `samples/beginner/MULTIPLIER.CBL` +
+      `samples/beginner/Multiplier.java`) — these are exactly the
+      golden-file targets the smoke test below should eventually compare
+      generated output against, not just "does it compile" but "does it
+      match a known-good translation."
+- [x] **Java runtime library added** — `runtime/fileio/*.java` (package
+      `fileio`, sourced from `dpurandare/cobolsamp/round3/fileio`, compiled
+      `.class` files left behind since they're build artifacts). **This is
+      an earlier/smaller iteration of the library than the generator
+      assumes** — see the reconciliation in section 1.3 above; several
+      mismatches there (package name, `setVal` arity, missing `CallParam`)
+      block compilation of generator output today and are prerequisites for
+      the smoke test below.
+- [ ] Resolve the compile-blocking items in section 1.3 (package name,
+      `setVal` arity) — these gate everything below.
 - [ ] Build a minimal end-to-end smoke test script:
       `athatomain -x -t <outdir> -c <config> sample.cbl` →
-      `javac -cp <runtime> <outdir>/*.java` → `java -cp <runtime>:<outdir> Main`
-      → compare output against expected. Start with a "hello world" COBOL
-      program (DISPLAY + STOP RUN only) to validate the whole pipeline
-      before tackling anything from sections 3–4.
-- [ ] Once the smoke test passes, add one sample per COBOL feature area
-      (arithmetic, IF/EVALUATE, PERFORM varieties, file I/O, table/OCCURS,
-      CALL) and track pass/fail per sample here or in a small results table.
+      `javac -cp runtime <outdir>/*.java` → `java -cp runtime:<outdir> Main`
+      → compare output against expected. Start with
+      `samples/beginner/MULTIPLIER.CBL` (already has a reference
+      `Multiplier.java` to diff against) or `samples/beginner/ACCEPT.CBL` —
+      these are the two smallest samples and good candidates for "validate
+      the whole pipeline before tackling anything from sections 3–4."
+- [ ] Once the smoke test passes, expand to one sample per COBOL feature
+      area using the existing topic folders as the checklist (arithmetic
+      and control flow via `selection-interaction/`, file I/O via
+      `sequentialaccess/`/`direct-access/`, `SORT`/`MERGE` via
+      `sort-merge/`, string handling via `string-handling/`, tables/OCCURS
+      via `tables/`, inter-program `CALL` via `calling-subprogram/`) and
+      track pass/fail per sample here or in a small results table.
+      Diff against the paired reference `.java` file where one exists,
+      not just "did it compile."
 - [ ] Turn the `-a` (analyze/XML dump) path into a cheap regression check:
       since `Analyzer` already walks the whole AST, diffing its XML output
       across changes is a fast way to catch accidental AST/parse
@@ -396,17 +502,18 @@ real instead of by inspection:
 
 ## 8. Suggested order of work
 
-1. **Section 2** (generator infra) — nothing downstream is trustworthy
+1. **Section 1.3's two compile-blocking items** (package name mismatch,
+   `setVal` arity mismatch) — samples and runtime library are both in the
+   repo now, so this is the actual next action, not a future one. Nothing
+   downstream can be verified against real output until these are fixed.
+2. **Section 2** (generator infra) — nothing downstream is trustworthy
    until config loading, package names, and the main/perform/run naming
    are sorted out; this is small, contained, and unblocks everything else.
-2. **Section 6, smoke test only** — get one trivial COBOL program compiling
-   and running end to end (needs the runtime library located first, or a
-   throwaway stub runtime with just enough of section 1.3's contract to
-   prove the pipeline). This turns every subsequent fix into something you
-   can verify instead of eyeball.
-3. **Section 1.3** — once the real Java library is found, reconcile it
-   against the inferred contract; fix naming mismatches on the generator
-   side.
+3. **Section 6, smoke test only** — get `samples/beginner/MULTIPLIER.CBL`
+   (or `ACCEPT.CBL`) compiling and running end to end against
+   `runtime/fileio`, diffed against its paired reference `.java` file. This
+   turns every subsequent fix into something you can verify instead of
+   eyeball.
 4. **Section 3** — work statement-by-statement against your actual sample
    programs, prioritizing whichever statements those programs use. Don't
    try to close every bullet in section 3 speculatively — let the samples

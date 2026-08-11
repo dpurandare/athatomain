@@ -1,0 +1,198 @@
+<HTML>
+<HEAD>
+   <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1">
+<meta name="google-site-verification" content="g9Kb5_0qV7EdRel40vEW48IAmR1DCIYL7oBqiuPNTr8" /> 
+<title>COBOL programming - tutorials, lectures, exercises, examples</title>
+<META name="resource-type" content="document">
+<META name="description" content="COBOL programming site with a full COBOL course as well as lectures, tutorials, programming exercises, and over 50 example COBOL programs.">
+<META name="keywords" content="COBOL programming, training, programming course, course, COBOL tutorials, lectures, example programs, examples, COBOL, tutorial, tutorials, learning, project specification, project specifications, programming exercises, flexus, micro focus, fujitsu">
+<META NAME="revisit-after" CONTENT="15 days">
+<META name="distribution" content="Global">
+<META name="copyright" content="Michael Coughlan">
+<META name="author" content="Michael Coughlan">
+<META name="generator" content="Mozilla/4.0 [en] (WinNT; I) [Netscape]">
+<META name="robots" content="All">
+<META name="rating" content="General">
+</HEAD>
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF" LINK="#0000FF" VLINK="#FF0000" ALINK="#009B00">
+<div align="left"> 
+  <table width="97%">
+    <tr> 
+      <td valign="top" align="center" width="3%"><img src="/pics/i-program.gif" hspace=0 vspace=0 border=0 height=42 width=40 align=top></td>
+      <td width="97%"> 
+        <h1><img src="../pics/T-Dept.gif" width="297" height="36"><br>
+          <font size="5"> COBOL programming - tutorials, lectures, exercises, 
+          examples</font></h1>
+      </td>
+    </tr>
+  </table>
+</div>
+<HR>
+  
+<table width="80%" border="0" align="center">
+  <tr>
+      
+    <td> 
+      <div align="left"><FONT size="-1">COBOL programming site with a comprehensive 
+        set of COBOL tutorials making a full COBOL course as well as COBOL lecture 
+        notes, COBOL programming exercises with sample solutions, COBOL programming 
+        exam specifications with model answers, COBOL project specifications, 
+        and over 50 example COBOL programs.</FONT></div>
+    </td>
+    </tr>
+</table>
+<HR>
+<BLOCKQUOTE> 
+  <p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="course/Default.htm">COBOL 
+    programming course <font size="-1">(comprehensive COBOL tutorials)</font></a></p>
+  <p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="lectures/CS4312Topics.htm#ReportWriter1">Report 
+    Writer Tutorials<font size="-1"> (part of the COBOL course)</font></a> </p>
+  <p><IMG SRC="/pics/BallBlueG.gif" HSPACE=4 HEIGHT=13 WIDTH=13><A HREF="/cobol/exercises/default.htm">COBOL 
+    programming exercises</A> </p>
+  <p><IMG SRC="/pics/BallBlueG.gif" HSPACE=4 HEIGHT=13 WIDTH=13><A HREF="examples/default.htm">Example 
+    COBOL programs</A> </p>
+  <p> <img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="/COBOL/lectures/">COBOL 
+    lecture notes</a> </p>
+  <p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="http://www.infogoal.com/cbd/cbdhome.htm">The 
+    COBOL Centre</a></p>
+  
+<p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="http://www.cobug.com">The 
+COBUG portal site for COBOL users</a></p>
+<p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="http://www-949.ibm.com/software/rational/cafe/community/cobol">IBM's 
+COBOL Cafe</a></p>
+  
+<p><img src="/pics/BallBlueG.gif" hspace=4 height=13 width=13><a href="http://home.comcast.net/%7Ewmklein/FAQ/COBOLFAQ.htm">COBOL 
+FAQ</a> </p>
+</BLOCKQUOTE>
+<A HREF="http://www.piercom.ie/aboutyear2000.htm">
+<HR>
+</A>
+<TABLE CELLSPACING=0 CELLPADDING=0 COLS=4 WIDTH="250" >
+  <TR ALIGN=CENTER VALIGN=TOP>
+    <TD> <A HREF="http://www.csis.ul.ie/currentstudents"><IMG SRC="/pics/B-BackArrow.gif" ALT="Back to Student Resources" BORDER=0 HEIGHT=52 WIDTH=52></A> 
+      <FONT SIZE=-2>To Student Resources</FONT></TD>
+    <TD><A HREF="http://www.csis.ul.ie/"><IMG SRC="/pics/B-Evaluation.gif" ALT="Please fill out our evaluation form" BORDER=0 HEIGHT=52 WIDTH=52></A> 
+      <FONT SIZE=-2>Evaluation Form</FONT></TD>
+    <TD><A HREF="http://www.csis.ul.ie/"><IMG SRC="/pics/B-WebSearch.gif" ALT="Search the CSIS Web Site" BORDER=0 HEIGHT=52 WIDTH=52></A> 
+      <FONT SIZE=-2>Search CSIS Web Site</FONT></TD>
+    <TD> 
+      <CENTER>
+        <FORM>
+          Selectable Site Contents 
+          <SELECT name="list">
+            <OPTION value="http://www.ul.ie/">University of Limerick Home Page</OPTION>
+            <!--<OPTION value="http://www.ul.ie/~informat/">College of I&amp;E Home 
+            Page</OPTION>-->
+            <OPTION value="http://www.csis.ul.ie/">CSIS Home Page</OPTION>
+            <OPTION value="http://www.csis.ul.ie/undergraduate">Undergraduate - Prospective Students</OPTION>
+            <OPTION value="http://www.csis.ul.ie/postgraduate">Postgraduate - Prospective Students</OPTION>            
+            <OPTION value="http://www.csis.ul.ie/currentstudents">Current Students</OPTION>
+            <OPTION value="http://www.csis.ul.ie/research">Research</OPTION>
+            <OPTION value="http://www.csis.ul.ie/csis_staff">Staff</OPTION>
+          <!--  <OPTION value="http://www.csis.ul.ie/CompSys.HTM">...Computer Systems 
+            Degree</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GradDip.HTM">...Graduate Diploma 
+            in Computing</OPTION>
+            <OPTION value="http://www.csis.ul.ie/software_localisation/default.htm">...Graduate 
+            Diploma/MSc in Software Localisation</OPTION>
+            <OPTION value="http://www.csis.ul.ie/ccmcm/default.htm">...MSc in 
+            Music Technology</OPTION>
+            <OPTION value="http://www.csis.ul.ie/soft_re_eng.html/default.htm">...MSc 
+            in Software Reengineering</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Directory/Staff.HTM">Department 
+            Personnel</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Directory/phone.HTM">...CSIS 
+            Telephone Directory</OPTION>
+            <OPTION value="http://www.ul.ie/ITD/PhoneBook.html">...UL Internal 
+            Telephone Directory</OPTION>-->
+            <!--
+            <OPTION value="http://www.csis.ul.ie/Research/ResearchCntr.HTM">...Research 
+            Centres</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Research/ResearchPrj.HTM">...Research 
+            Projects</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Research/RsrchPubs.htm">...Research 
+            Publications</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Research/techrpts.htm">...Technical 
+            Reports</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Research/PhdTheses.htm">...Ph.D 
+            Theses</OPTION>
+            <OPTION value="http://www.csis.ul.ie/Research/masters.htm">...M.Sc. 
+            Theses</OPTION>
+            <OPTION value="http://www.csis.ul.ie/StudentResources.HTM">Student 
+            Resources</OPTION>
+            <OPTION value="http://www.csis.ul.ie/photoalbum/classes/namesonly.htm">...Computer 
+            Systems Graduated Classes </OPTION>
+            <OPTION value="http://www.csis.ul.ie/staff/norahpower/FYPSuggestions9798.htm">...Final 
+            Year Project suggestions</OPTION>
+            <OPTION value="http://www.csis.ul.ie/fyp97/index.html">...Final Year 
+            Projects web page</OPTION>
+            <OPTION value="http://www.csis.ul.ie/studentresources/schedules/csislabs.htm">...Lab 
+            Schedules</OPTION>
+            <OPTION value="http://www.csis.ul.ie/studentresources/ModuleMaterial.htm">...Module 
+            Materials</OPTION>
+            <OPTION value="http://www.csis.ul.ie/studentresources/links.htm">...Useful 
+            Links</OPTION>
+            <OPTION value="http://www.csis.ul.ie/StudentResources/fyproj.htm">...Completed 
+            Final Year Projects</OPTION>
+            <OPTION value="http://www.csis.ul.ie/meetings/Meetings.HTM">Meetings</OPTION>
+            <OPTION value="http://www.csis.ul.ie/PhotoAlbum/Album.htm">Photo Album</OPTION>
+            <OPTION value="http://www.csis.ul.ie/PhotoAlbum/classes/default.htm">...Computer 
+            Systems - Class Photos</OPTION>
+            <OPTION value="http://www.csis.ul.ie/PhotoAlbum/schuman/schuin.htm">...Schuman 
+            Interior</OPTION>
+            <OPTION value="http://www.csis.ul.ie/PhotoAlbum/schuman/schuout.htm">...Schuman 
+            Environs</OPTION>
+            <OPTION value="http://www.csis.ul.ie/PhotoAlbum/ULgrounds/default.htm">...University 
+            Grounds</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GenInfo.HTM">General Information</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GenInfo.HTM#Department">...Department 
+            Information</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GenInfo.HTM#Getting">...Getting 
+            Around</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GenInfo.HTM#Contacting">...Contacting 
+            the department</OPTION>
+            <OPTION value="http://www.csis.ul.ie/TOYS/WHOSON.HTM">...Who's on 
+            the server</OPTION>
+            <OPTION value="http://www.csis.ul.ie/GenInfo.HTM#About">...About these 
+            pages</OPTION>-->
+          </SELECT>
+          <INPUT TYPE=BUTTON VALUE="Go!" 
+onClick="top.location.href=this.form.list.options[this.form.list.selectedIndex].value">
+        </FORM>
+        <P></P>
+      </CENTER>
+    </TD>
+  </TR>
+</TABLE>
+<HR>
+<P> 
+  <CENTER>
+    <FONT FACE="Verdana,Arial,Times New I2" SIZE="2" COLOR="BLACK"> This <I><A HREF="http://www.csis.ul.ie/cobol/default.htm">All 
+    Things COBOL</A> </I> site is owned by <A HREF="mailto:michael.coughlan@ul.ie">Michael 
+    Coughlan</A> <BR>
+    <BR>
+    <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;prev5"> Prev 
+    5 Sites</A> <A HREF="http://www.geocities.com/Eureka/2006/ring.htm"> <IMG SRC="atc.gif" ALIGN=CENTER WIDTH="196" HEIGHT="63" VSPACE="0" HSPACE="0" BORDER="0" LOOP="0"></A> 
+    <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;next5"> Next 
+    5 Sites</A> <BR>
+    <BR>
+    <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;prev"> Previous 
+    Site</A> | <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;random"> 
+    Random Site</A> | <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;list"> 
+    List Sites</A> | <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;id=15;next"> 
+    Next Site</A> <BR>
+    <BR>
+    <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;addform"> Add My 
+    Home Page to the </A> <I><A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;addform"> 
+    All Things COBOL</A></I> <A HREF="http://www.webring.org/cgi-bin/webring?ring=cobol;addform"> 
+    Webring</A> <BR>
+    <BR>
+    <A HREF="http://www.geocities.com/Eureka/2006/ring.htm"> All Things COBOL 
+    Home</A> </FONT> 
+  </CENTER>
+<P> 
+<HR>
+<I><FONT SIZE=-1>Last updated : May 2007</FONT></I><BR>
+<FONT SIZE=-1><A HREF="mailto:michael.coughlan@ul.ie">e-mail : CSISwebeditor@ul.ie</A></FONT> 
+</BODY>
+</HTML>
