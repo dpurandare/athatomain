@@ -17,6 +17,45 @@ generation (via the `-g` flag) are experimental and incomplete — see
 analysis and translation strategy (generator internals, the runtime
 library contract, and a suggested order of work).
 
+## The Athato project
+
+`athatomain` is the command-line core of a larger toolchain. Two
+repositories make up the project:
+
+| Repo | Role |
+|---|---|
+| **[`athatomain`](.)** (this repo) | The C++ analyzer/generator, plus the Java runtime library generated code runs against (vendored in full at [`runtime/com/athato/`](runtime/com/athato/) — see [Samples & runtime library](#samples--runtime-library)). |
+| **[`AthatoUI`](https://github.com/dpurandare/AthatoUI)** | A Qt desktop IDE ("Ath10", branded *COBOL-Java Modernize*) — workspace/project management, a COBOL editor with syntax highlighting, one-click *Compile*/*Build All*, and a panel listing the generated Java. It does not do any analysis or generation itself; it drives `athatomain` as a child process (see [CLI contract with AthatoUI](#cli-contract-with-athatoui) below) and displays the results. |
+
+`athatomain` has no knowledge of `AthatoUI` and works standalone from the
+command line — the UI is an optional front end, not a dependency.
+
+### CLI contract with AthatoUI
+
+`AthatoUI` invokes this tool as a subprocess (`QProcess`), located via an
+`ATHEXE` environment variable pointing at the compiled `athatomain`
+binary, as:
+
+```
+athatomain -f<free|fixed> -t<target folder> -x <source file>
+```
+
+A few things worth knowing if you're changing the CLI in `cobmain.c`,
+since `AthatoUI` depends on today's exact behavior:
+
+- **The target folder already exists when `athatomain` is invoked** —
+  `AthatoUI` creates a `java/` subdirectory under the project folder
+  itself before launching the process and passes that full path via
+  `-t`. `athatomain` should not need to create any directory of its own.
+- **`-t`'s argument is passed two different ways** depending on which
+  `AthatoUI` code path runs (`compileFile()` joins it as one token,
+  `"-t"+path`; `buildAll()` passes it as two, `"-t" << path`). Both forms
+  are standard `getopt` syntax (`cobmain.c` uses `getopt(argc, argv,
+  "f:t:i:dagxhc:")`, which accepts an option's argument either attached
+  or as the next token), so this is very likely not a functional problem
+  on `athatomain`'s side — but it's unverified against a real build, and
+  is tracked as a small fix-either-side item in `tasklist.md`.
+
 ## How it works
 
 `athatomain` is a small compiler pipeline built with classic Unix compiler
