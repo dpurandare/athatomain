@@ -1,29 +1,191 @@
 # athatomain
-COBOL code translator
 
-WIP: Please bear with me till I finish the README.
+**A COBOL source analyzer and code translator, written in C/C++.**
 
-Introduction:
-Project to develop translator for COBOL to Java or any such language.
-Status: The Lexer, Parser, and experimental Generator are available. 
+`athatomain` (internal name `cobmain`) parses COBOL source into an abstract
+syntax tree, can analyze/dump the parsed program structure, and can generate
+target-language source (currently Java) from it. It is an experimental,
+work-in-progress compiler-style toolchain, not a production-ready converter.
 
-Dependencies:
-1. I used Netbeans (for C++) as it allows native debugging of Lex and Yacc (Flex/Bison) code. The makefiles are created by Netbeans and are compatible with with Make (I tried in MacOS and Windows with MingW). I am using VS Code for editing these days and works well. If I need any serious debugging I may go back to NetBeans again. I will recommend using NetBeans so that setting the build toolchains is easier. 
-2. The C++ code is compliant to C++11. I have not tried with newer releases.
-3. Additional libraries used: Boost (can be found at https://www.boost.org), PugiXML(added as source) 
+## Status
 
-How to build:
+🚧 **Work in progress.** The lexer, parser, and AST are functional for a
+large subset of COBOL. Static analysis (via the `-a` flag) and code
+generation (via the `-g` flag) are experimental and incomplete — see
+[Roadmap / known limitations](#roadmap--known-limitations) below.
 
+## How it works
 
-How to run:
+`athatomain` is a small compiler pipeline built with classic Unix compiler
+tools (Flex/Lex and Bison/Yacc), implemented in C and C++:
 
-COBOL Sample code:
+```
+COBOL source (.cbl/.cob)
+        │
+        ▼
+  Lexer (token.l → lex.yy.c)      tokenizes COBOL source, handles
+        │                         fixed/free format, copybooks, reserved words
+        ▼
+  Parser (token.y → y.tab.c)      builds an in-memory Abstract Syntax Tree
+        │                         (Bison grammar for COBOL divisions/sections/
+        │                          statements)
+        ▼
+      AST (ast/, proc/)          C++ classes representing COBOL constructs:
+        │                         divisions, sections, data records, and every
+        │                         PROCEDURE DIVISION statement (MOVE, PERFORM,
+        │                         IF, COMPUTE, CALL, file I/O, …)
+        │
+        ├──▶ Analyzer (analysis/)   walks the AST and emits an XML
+        │                           representation of the program (via the
+        │                           bundled PugiXML library)
+        │
+        └──▶ Generator (jgen/)      walks the AST and emits target-language
+                                     source (Java today; C#/C++ are stubbed
+                                     as future targets) plus build files
+```
 
+`cobmain.c` is the program entry point: it initializes the reserved-word
+table and AST machinery, parses CLI options, invokes `yyparse()`, and then
+dispatches to the dump/analyze/generate steps based on the flags supplied.
 
-Supporting Java Code:
+## Repository layout
 
+| Path | Contents |
+|---|---|
+| `token.l` | Flex/Lex lexer grammar for COBOL source (fixed & free format) |
+| `token.y` | Bison/Yacc parser grammar; builds the AST while parsing |
+| `lex.yy.c`, `y.tab.c`, `y.tab.h`, `y.output`, `y.vcg` | Generated lexer/parser output, checked in for convenience (see [Building](#building)) |
+| `cobmain.c`, `cobmain.h` | Program entry point, CLI argument handling |
+| `global.cpp`, `global.h` | Global state, symbol tables, shared helpers used across the parser and AST |
+| `procglobal.cpp`, `procglobal.h` | Global state specific to PROCEDURE DIVISION processing |
+| `ast/` | AST node classes for IDENTIFICATION/ENVIRONMENT/DATA DIVISION constructs — e.g. `CobFile`, `CobDataDivision`, `CobWorkingStorageSection`, `CobFileControl`, `CobFieldRecord`, `CobProject` |
+| `proc/` | AST node classes for every PROCEDURE DIVISION statement — e.g. `CobStmtMove`, `CobStmtPerform`, `CobStmtIfElse`, `CobStmtCall`, `CobStmtRead`/`Write`/`Open`/`Close`, `CobStmtCompute`, `CobStmtEvaluate`, `CobParagraphDeclaration`, `CobSectionDeclaration` |
+| `analysis/` | `Analyzer` class that walks the AST and produces an XML dump; bundles [PugiXML](https://pugixml.org/) (`pugixml.cpp/.hpp`) as vendored source |
+| `jgen/` | Java code generator: `JGenerator` (AST → Java source), `JGenConfig` (generation configuration/options), `JMetaClass`/`JMetaField`/`JMetaMethod` (generated-code metamodel), `JBuildFileGenerator` (emits a build file for the generated project) |
+| `util/` | Shared utilities: `ConfigIO` (simple `key=value` config file reader), `genutil` (general helpers), `hashmap` (C hash table), `reswords` (COBOL reserved-word table) |
+| `nbproject/` | NetBeans C/C++ project files; also the source of the checked-in `Makefile`s |
+| `.vscode/` | VS Code editor settings |
+| `Makefile`, `.dep.inc` | Top-level Make entry point (delegates to `nbproject/Makefile-impl.mk`) |
 
+## Requirements
 
+- A C++11-compatible compiler (GCC, Clang, or MinGW on Windows). Newer C++
+  standards have not been tested.
+- [Flex](https://github.com/westes/flex) and [Bison](https://www.gnu.org/software/bison/)
+  (only needed if you want to regenerate `lex.yy.c` / `y.tab.c` from
+  `token.l` / `token.y`; the generated files are checked into the repo).
+- [Boost](https://www.boost.org) — required by the C++ sources.
+- [PugiXML](https://pugixml.org/) — already vendored as source under
+  `analysis/pugixml.cpp` / `analysis/pugixml.hpp`, no separate install needed.
+- GNU Make (or NetBeans, see below).
 
+## Building
 
+The project originated as a NetBeans "Make" C/C++ project. The checked-in
+top-level `Makefile` and `nbproject/Makefile-*.mk` files were generated by
+NetBeans and are plain-Make compatible, so you have two options:
 
+### Option 1: NetBeans (recommended for debugging)
+
+NetBeans' C/C++ (CND) tooling gives native Flex/Bison-aware debugging of the
+lexer and parser. Open the project folder directly in NetBeans — it will
+pick up `nbproject/project.xml` and the existing configurations
+automatically.
+
+### Option 2: Plain `make`
+
+The Makefiles have been used successfully on macOS and on Windows (via
+MinGW); any GNU Make + GCC/Clang toolchain should work in principle,
+including Linux.
+
+```sh
+# Debug build (default configuration)
+make CONF=Debug build
+
+# Release build
+make CONF=Release build
+
+# Remove build artifacts for the active configuration
+make clean
+
+# Remove all build artifacts for every configuration
+make clobber
+```
+
+The build produces a `cobmain` executable (invoked as `athatomain` in the
+usage text below) under the NetBeans-style `dist/<CONF>/...` output
+directory for the configuration you built.
+
+> Editing day-to-day is commonly done in VS Code (see `.vscode/`), falling
+> back to NetBeans only when native Lex/Yacc debugging is needed.
+
+## Usage
+
+```
+athatomain [Options] <source file names>
+```
+
+| Flag | Meaning |
+|---|---|
+| `-f <free\|fixed>` | Source format of the COBOL input (default: `free`) |
+| `-t <path>` | Target folder for generated files |
+| `-i <path>` | Include folder containing copybooks |
+| `-a` | Analyze the source (produces the XML dump via `analysis/Analyzer`) |
+| `-g` | Generate target code (produces Java source via `jgen/JGenerator`) |
+| `-x` | Shorthand for `-a -g` (analyze **and** generate) |
+| `-c <path>` | Path to the code-generation configuration file (see below) |
+| `-h` | Print the help/usage summary |
+
+One or more COBOL source file names are passed as positional arguments at
+the end of the command line. At least 4 arguments are required or the tool
+just prints help and exits.
+
+### Example
+
+```sh
+# Analyze and generate Java from a single free-format COBOL program,
+# resolving copybooks from ./copybooks and writing output to ./out
+./cobmain -f free -i ./copybooks -t ./out -c gen.cfg -x MyProgram.cbl
+```
+
+### Generation configuration
+
+Code generation is driven by a simple `key=value` configuration file (read
+by `util/ConfigIO`, interpreted by `jgen/JGenConfig`) that controls things
+like:
+
+- the target generation language (currently Java; C# and C++ are defined as
+  future options but not implemented),
+- the Java package name and class/id name prefixes,
+- how COBOL sections/paragraphs map to generated classes vs. methods,
+- the program's entry point and which file is treated as the "main" COBOL
+  program when multiple source files are supplied.
+
+## Roadmap / known limitations
+
+This is an active, evolving project. As of the current codebase, notably
+incomplete or pending areas (tracked in comments in `cobmain.c`) include:
+
+- Multi-line string constants in the lexer.
+- Full preprocessing of COPY / copybooks.
+- File handling for all organizations, including RDBMS-backed files.
+- OCCURS, VALUE, and level 66/78/88 (condition-name) fields.
+- USAGE clause handling and FILLER field generation.
+- Nested programs, inter-program CALL semantics, and parameter passing.
+- Persistence support (Hibernate-based) for generated Java code.
+- Intrinsic function evaluation throughout the grammar.
+- FUNCTION DIVISION support.
+
+Treat generated output and analysis results as experimental until these
+gaps are closed.
+
+## License
+
+Source files in this repository carry a GNU General Public License Version
+3 header (see individual file headers, e.g. `cobmain.c`). Review those
+headers — and add a top-level `LICENSE` file if one is missing — before
+redistributing or relicensing any part of this project.
+
+## Author
+
+Deepak Purandare — Purandare Consulting
