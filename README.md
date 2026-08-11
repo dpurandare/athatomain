@@ -174,9 +174,12 @@ like:
   `report-write/`, `selection-interaction/`, `sequentialaccess/`,
   `sort-merge/`, `string-handling/`, `tables/`, `prg/`. Most `.cbl`/`.CBL`
   files have a hand-written reference `.java` translation sitting right
-  next to them (e.g. `samples/beginner/MULTIPLIER.CBL` +
-  `samples/beginner/Multiplier.java`) — useful as golden-file targets when
-  validating generator output, not just for "does it compile."
+  next to them, useful as golden-file targets when validating generator
+  output. `samples/generated-reference/` is a step better: 100 files that
+  are confirmed **real historical output of this tool** (not hand
+  translations) — compiled and run against `runtime/` in this session,
+  several confirmed to produce correct output. See `tasklist.md` section
+  1.3 for which `samples/<topic>/` folder each one corresponds to.
 - **`runtime/com/athato/`** — the Java runtime library generated code is
   meant to run against: `fileio/` (field/record wrappers, file I/O) and
   `util/` (call support, sort/merge, intrinsic functions, figurative

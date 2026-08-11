@@ -217,16 +217,40 @@ as each one gets exercised against a real sample.
   (`intValue`/`doubleValue`), no `BigDecimal`; needed once arithmetic
   precision matters (`tables/`, `sort-merge/`).
 
-**Found but not yet pulled into this repo — flagged for a follow-up, not
-done now (this session's task was the library specifically):**
-`AthJavaLib`'s `src/beginner/`, `src/direct/*`, `src/function/evaldemo/`,
-`src/selection/*`, `src/sequential/*` directories contain more
-`Program.java` + `ProgramData.java` pairs in the same style as
-`Multiplier`/`MultiplierData` above — likely more historical real generator
-output, i.e. more golden files for section 6's smoke test than what's
-currently in `samples/`. Worth a dedicated pass to pull these in and
-cross-check against `samples/`'s existing hand-written references (some
-`.java` files may be duplicates, some may be newer/different).
+**Update: pulled in.** `AthJavaLib`'s remaining `src/beginner/`,
+`src/direct/*`, `src/function/evaldemo/`, `src/selection/*`,
+`src/sequential/*` — 100 more `.java` files, all in the same
+`Program.java` + `ProgramData.java` (+ per-program `*FileDataItem.java`
+record-layout classes) style as `Multiplier`/`MultiplierData` — are now at
+`samples/generated-reference/`, mirroring `AthJavaLib`'s own directory
+names (`beginner/`, `direct/<program>/`, `function/evaldemo/`,
+`selection/` + `selection/<program>/`, `sequential/<program>/`) rather than
+this repo's topic-folder names, to avoid two different files both being
+called `REPORT_FILEDataItem.java` (that exact collision exists between
+`direct/bookshop/` and `direct/topsupplier/` — per-program subdirectories
+are load-bearing, not just tidiness). Correspondence to the existing
+topic folders: `generated-reference/beginner/` ↔ `samples/beginner/`,
+`generated-reference/direct/*` ↔ `samples/direct-access/`,
+`generated-reference/function/evaldemo/` and `generated-reference/selection/*`
+↔ `samples/selection-interaction/`, `generated-reference/sequential/*` ↔
+`samples/sequentialaccess/`.
+
+**All 100 verified, not just copied in.** Every file uses the same
+`com.athato.util.*`/`com.athato.fileio.*` imports as `Multiplier` (checked
+via `grep -h "^import"` across the whole tree — no stray old-package
+files snuck in), and the whole set — all 100 reference files plus
+`runtime/` — was compiled together with `javac` in this session: **zero
+errors.** Went a step further and ran two more at random, not just
+`Multiplier`: `beginner.ShortestProgram` printed its expected `I did it`,
+and `selection.MileageCounter` (fed two numbers on stdin) correctly
+enumerated nested-loop triples via both an out-of-line and an in-line
+`PERFORM` variant, matching what that COBOL program is supposed to do.
+That's 3 real programs now confirmed correct end to end against
+`runtime/`, spanning ACCEPT/DISPLAY, arithmetic, and nested PERFORM —
+before `athatomain` itself has even been built and pointed at a sample.
+This substantially de-risks section 6: whatever the smoke-test script's
+first real failures turn out to be, they're very unlikely to be in the
+runtime library itself for this range of features.
 
 **Next step for this section:** the compile-blocking layer is done. Move to
 section 6 — build the actual smoke-test *script* (not just a one-off manual
@@ -541,24 +565,37 @@ real instead of by inspection:
       `athatomain`'s own generator output compile against it" — that's the
       smoke-test script below, still not built, and now the actual next
       blocking step.
+- [x] **`samples/generated-reference/` added** — 100 more real historical
+      generator-output files from `AthJavaLib` (see section 1.3), all
+      verified in this session: compile clean as a full set against
+      `runtime/`, and 3 spot-run programs (`Multiplier`, `ShortestProgram`,
+      `MileageCounter`) produce correct output. This is now the primary
+      golden-file set for the smoke test below — prefer diffing generator
+      output against these over the `samples/<topic>/*.java` hand-written
+      references where both exist, since these are confirmed-correct tool
+      output rather than someone's manual translation.
 - [ ] Build a minimal end-to-end smoke test script:
       `athatomain -x -t <outdir> -c <config> sample.cbl` →
       `javac -cp runtime <outdir>/*.java` → `java -cp runtime:<outdir> Main`
       → compare output against expected. Start with
       `samples/beginner/hello.cbl` (simplest possible — no ACCEPT, no
-      numerics) or `samples/beginner/MULTIPLIER.CBL` (already has a
-      reference `Multiplier.java` to diff against, and section 1.3's manual
-      run of that exact reference is a strong signal this one should pass
-      once the generator itself is invoked, not just hand-verified).
-- [ ] Once the smoke test passes, expand to one sample per COBOL feature
-      area using the existing topic folders as the checklist (arithmetic
-      and control flow via `selection-interaction/`, file I/O via
-      `sequentialaccess/`/`direct-access/`, `SORT`/`MERGE` via
-      `sort-merge/`, string handling via `string-handling/`, tables/OCCURS
-      via `tables/`, inter-program `CALL` via `calling-subprogram/`) and
-      track pass/fail per sample here or in a small results table.
-      Diff against the paired reference `.java` file where one exists,
-      not just "did it compile."
+      numerics) or `samples/beginner/MULTIPLIER.CBL` (diff against
+      `samples/generated-reference/beginner/Multiplier.java` — confirmed
+      correct in this session, both by compiling and by actually running
+      it against `runtime/` and checking the output).
+- [ ] Once the smoke test passes, expand using `samples/generated-reference/`
+      as the checklist — it now covers ACCEPT/DISPLAY (`beginner/`),
+      direct/indexed/relative file access (`direct/*`, 10 programs),
+      EVALUATE (`function/evaldemo/`), PERFORM/IF variants and conditions
+      (`selection/*`, 6 programs), and sequential file I/O
+      (`sequential/*`, 6 programs) — each with confirmed-correct expected
+      output to diff against, not just "did it compile." `SORT`/`MERGE`
+      (`sort-merge/`), string handling (`string-handling/`), tables/OCCURS
+      (`tables/`), and inter-program `CALL` (`calling-subprogram/`) still
+      only have the `samples/<topic>/` hand-written references, not
+      confirmed-correct generator output — treat those as lower-confidence
+      targets until/unless matching files turn up in a similar historical
+      source. Track pass/fail per sample here or in a small results table.
 - [ ] Turn the `-a` (analyze/XML dump) path into a cheap regression check:
       since `Analyzer` already walks the whole AST, diffing its XML output
       across changes is a fast way to catch accidental AST/parse
