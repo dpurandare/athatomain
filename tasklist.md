@@ -425,10 +425,11 @@ insensitive):
 
 ## 6. Testing & validation (do this in parallel with sections 2–3, not after)
 
-There are currently **no automated tests, no sample `.cbl`/`.cob` files, and
-no build step that compiles generated Java** anywhere in the repo. Given the
-plan to bring in real target COBOL programs and the runtime Java library,
-set up the harness now so every fix above is verified against something
+There is still **no automated test harness and no build step that compiles
+generated Java** anywhere in the repo — `samples/` and `runtime/fileio/`
+(both added since this section was first written, see the two checked-off
+items just below) are raw material, not yet wired into anything that runs.
+Set that harness up now so every fix above is verified against something
 real instead of by inspection:
 
 - [x] **`samples/` added** — sourced from `dpurandare/cobolsamp`, organized
