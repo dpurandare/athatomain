@@ -12,7 +12,10 @@ work-in-progress compiler-style toolchain, not a production-ready converter.
 🚧 **Work in progress.** The lexer, parser, and AST are functional for a
 large subset of COBOL. Static analysis (via the `-a` flag) and code
 generation (via the `-g` flag) are experimental and incomplete — see
-[Roadmap / known limitations](#roadmap--known-limitations) below.
+[Roadmap / known limitations](#roadmap--known-limitations) below, and see
+[`tasklist.md`](tasklist.md) for the detailed, actively-maintained gap
+analysis and translation strategy (generator internals, the runtime
+library contract, and a suggested order of work).
 
 ## How it works
 
@@ -66,6 +69,9 @@ dispatches to the dump/analyze/generate steps based on the flags supplied.
 | `nbproject/` | NetBeans C/C++ project files; also the source of the checked-in `Makefile`s |
 | `.vscode/` | VS Code editor settings |
 | `Makefile`, `.dep.inc` | Top-level Make entry point (delegates to `nbproject/Makefile-impl.mk`) |
+| `runtime/fileio/` | The Java runtime library (package `fileio`) that generated Java code is meant to compile and run against — field/record wrapper types, file I/O, intrinsic functions. See [Samples & runtime library](#samples--runtime-library) below. |
+| `samples/` | COBOL test programs, organized by feature area, many with a hand-written reference Java translation alongside them. See [Samples & runtime library](#samples--runtime-library) below. |
+| `tasklist.md` | Detailed, file/line-referenced gap analysis of the generator, the runtime library contract, and the suggested order of work — the actively-maintained companion to this README's [Roadmap](#roadmap--known-limitations). |
 
 ## Requirements
 
@@ -161,6 +167,29 @@ like:
 - the program's entry point and which file is treated as the "main" COBOL
   program when multiple source files are supplied.
 
+## Samples & runtime library
+
+- **`samples/`** — COBOL test programs organized by feature area:
+  `beginner/`, `calling-subprogram/`, `direct-access/`, `initialfiles/`,
+  `report-write/`, `selection-interaction/`, `sequentialaccess/`,
+  `sort-merge/`, `string-handling/`, `tables/`, `prg/`. Most `.cbl`/`.CBL`
+  files have a hand-written reference `.java` translation sitting right
+  next to them (e.g. `samples/beginner/MULTIPLIER.CBL` +
+  `samples/beginner/Multiplier.java`) — useful as golden-file targets when
+  validating generator output, not just for "does it compile."
+- **`runtime/fileio/`** — the Java runtime library generated code is meant
+  to run against (field/record wrappers, file I/O, intrinsic functions).
+
+**These two are not yet reconciled with the generator.** Reading
+`runtime/fileio` against what `jgen`/`proc` actually emit turned up
+compile-blocking mismatches — a package-name mismatch and a `setVal()`
+arity mismatch, plus several referenced runtime types (`CallParam`,
+`.copy()`, string-inspection helpers) that don't exist in the library yet.
+See `tasklist.md` section 1.3 for the full reconciliation and section 6 for
+the planned end-to-end smoke test (parse → generate → compile → run →
+diff against the reference `.java`), which hasn't been built yet — so
+nothing in `samples/` is known to produce compilable Java today.
+
 ## Roadmap / known limitations
 
 This is an active, evolving project. As of the current codebase, notably
@@ -177,14 +206,15 @@ incomplete or pending areas (tracked in comments in `cobmain.c`) include:
 - FUNCTION DIVISION support.
 
 Treat generated output and analysis results as experimental until these
-gaps are closed.
+gaps are closed. This list is the high-level summary; **`tasklist.md`** is
+the detailed, file/line-referenced version — including generator-internal
+gaps (not just parser gaps) and the runtime-library reconciliation above —
+and is the one being actively kept current as work proceeds.
 
 ## License
 
-Source files in this repository carry a GNU General Public License Version
-3 header (see individual file headers, e.g. `cobmain.c`). Review those
-headers — and add a top-level `LICENSE` file if one is missing — before
-redistributing or relicensing any part of this project.
+[GNU General Public License Version 3](LICENSE). Individual source files
+also carry a GPLv3 header comment (see e.g. `cobmain.c`).
 
 ## Author
 
