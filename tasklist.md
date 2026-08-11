@@ -436,15 +436,16 @@ real instead of by inspection:
       `prg/`): `beginner/`, `calling-subprogram/`, `direct-access/`,
       `initialfiles/`, `report-write/`, `selection-interaction/`,
       `sequentialaccess/`, `sort-merge/`, `string-handling/`, `tables/`,
-      `prg/`. Left out: `bak/`/`bak2/` (near-duplicates of what's already
-      in the topic folders — only unique survivors were `hello.cbl`,
-      `evalsamp.CBL`, `movesamp.CBL`, none copied yet, grab from
-      `dpurandare/cobolsamp` directly if wanted later) and a handful of
-      compiled GnuCOBOL binaries that were sitting alongside the sources in
+      `prg/`. Left out: `bak/`/`bak2/` as folders (near-duplicates of
+      what's already in the topic folders) and a handful of compiled
+      GnuCOBOL binaries that were sitting alongside the sources in
       `sort-merge/` (`AromaSalesRpt`, `InputSORT`, `BestSellers` — build
-      artifacts, not source). **Bonus:** most `.cbl`/`.CBL` files already
-      have a **hand-written reference `.java` translation sitting right next
-      to them** (e.g. `samples/beginner/MULTIPLIER.CBL` +
+      artifacts, not source). The small number of files from `bak/`,
+      `bak2/`, and `round3/` that weren't duplicates were pulled in
+      individually (see next item) — `cobolsamp` no longer needs to be kept
+      around for `athatomain`'s sake. **Bonus:** most `.cbl`/`.CBL` files
+      already have a **hand-written reference `.java` translation sitting
+      right next to them** (e.g. `samples/beginner/MULTIPLIER.CBL` +
       `samples/beginner/Multiplier.java`) — these are exactly the
       golden-file targets the smoke test below should eventually compare
       generated output against, not just "does it compile" but "does it
@@ -457,6 +458,47 @@ real instead of by inspection:
       mismatches there (package name, `setVal` arity, missing `CallParam`)
       block compilation of generator output today and are prerequisites for
       the smoke test below.
+- [x] **A handful of non-duplicate samples rescued from `bak/`/`bak2/`/
+      `round3/` before those were considered disposable**, placed into the
+      closest-fitting topic folder (best-fit judgment calls, not the
+      original author's own categorization — revisit if a better home
+      turns out to exist):
+  - `samples/beginner/hello.cbl` — trivial `DISPLAY` + `STOP RUN`. This is
+    the single best candidate for the *very first* smoke-test run — smaller
+    and simpler than `MULTIPLIER.CBL`/`ACCEPT.CBL`, no numeric or ACCEPT
+    handling needed at all, just proves the pipeline emits a compilable
+    `main`.
+  - `samples/beginner/MULTIPLIER2.CBL` — a second, slightly differently
+    authored MULTIPLY example alongside the existing `MULTIPLIER.CBL`.
+  - `samples/selection-interaction/evalsamp.CBL` +
+    `evaldemo.java` (paired reference translation) — exercises
+    `EVALUATE TRUE ALSO <field>` with multiple `WHEN ... ALSO ... THRU ...`
+    and `WHEN ... ALSO ANY` combinations, plus `PERFORM FOREVER` and
+    `FUNCTION NUMVAL`. Directly exercises the `WHEN ANY` handling flagged
+    as suspect in section 3.1 (`CobStmtEvaluate.cpp:445`) — good target
+    once that's being worked.
+  - `samples/selection-interaction/IterIf.cbl.1` — a superset variant of
+    the existing `IterIf.cbl`, adding group-qualified `ACCEPT ... OF`,
+    multi-target `ADD`/`SUBTRACT`, `GIVING` forms on `ADD`/`SUBTRACT`/
+    `MULTIPLY`/`DIVIDE`, `REMAINDER`, and `ADD/SUBTRACT CORRESPONDING`.
+    This is a direct, ready-made test case for the "audit
+    `CobStmtAdd`/`Subtract`/`Multiply`/`Divide`" item in section 3.4 —
+    prioritize this one.
+  - `samples/tables/movesamp.CBL` (PROGRAM-ID `corrdemo`) — placed here as
+    the closest fit (it uses `OCCURS`/group items) though it doesn't
+    cleanly belong to any existing topic folder; it's really a MOVE/data-
+    division stress test: `MOVE CORRESPONDING`, `REDEFINES`, level-66
+    `RENAMES`, `MOVE ALL`, nested group items. This is the single most
+    valuable sample for section 1.3's `.copy()`-doesn't-exist-yet gap and
+    section 4's REDEFINES/level-66 gaps — both currently unverified against
+    any real program. Prioritize this once `.copy()` is implemented.
+  - `samples/calling-subprogram/recurse.cbl` — a **recursive** `CALL`
+    (`factorial` calling itself). Directly tests the still-open "nested/
+    multi-file CALL" gap in section 3.1 (`CobStmtCall.cpp:145-163`) and
+    specifically recursion, which is a harder case than the other
+    `calling-subprogram/` samples (those call *other* named programs, not
+    themselves) — expect this to be one of the last calling-subprogram
+    samples to pass, not the first.
 - [ ] Resolve the compile-blocking items in section 1.3 (package name,
       `setVal` arity) — these gate everything below.
 - [ ] Build a minimal end-to-end smoke test script:
