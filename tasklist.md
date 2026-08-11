@@ -620,16 +620,34 @@ real instead of by inspection:
 
 ---
 
-## 8. Code quality hardening (from `review.md`)
+## 8. Code quality hardening
 
 Everything above is about missing *features* — a statement that doesn't
 generate the right thing, a runtime method that's a stub. This section is
 different: it's about the health of code that otherwise works, surfaced by
-a dedicated code-quality pass (`review.md`, full narrative there). None of
-these block a COBOL program from translating correctly; all of them make
-the codebase more fragile or harder to trust as it grows. Treat as
-opportunistic — fold into other work touching the same files rather than
-scheduling a dedicated pass, except where noted.
+a dedicated code-quality pass (results absorbed here; the standalone
+review doc was retired once its action items landed below — see
+`git log` for `review.md` if the full original narrative is ever wanted).
+None of these block a COBOL program from translating correctly; all of
+them make the codebase more fragile or harder to trust as it grows. Treat
+as opportunistic — fold into other work touching the same files rather
+than scheduling a dedicated pass, except where noted.
+
+**Condensed verdict from that pass, for context:** the parser/AST layer
+(`token.l`/`token.y`, `ast/`, `proc/`'s class structure) is genuinely
+solid — a real working COBOL grammar, sound polymorphic AST design,
+virtual destructors correctly used where polymorphic deletion happens.
+The generator and runtime layers are the opposite: wide surface area
+(every statement has *a* `gen()`, every runtime method has *a* signature)
+with narrow depth underneath most of it — 111 `TBD`/`TODO`/`implement`
+markers across ~12,300 lines of `proc`/`ast`/`jgen`/`util`, mirrored by
+stub bodies in the runtime library. Overall: a capable solo/side-project
+codebase with a strong core and an unfinished shell, which is a normal
+place for something built incrementally without a test harness to end up
+— not a verdict on the author's ability, since the grammar/AST work
+that's actually finished shows real skill. The items below are what that
+pass turned up as fixable, separate from the feature gaps tracked
+elsewhere in this document.
 
 ### 8.1 Memory safety
 - [ ] **Run a leak checker (valgrind or ASan)** against `athatomain` on a
