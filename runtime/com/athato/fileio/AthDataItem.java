@@ -1,4 +1,4 @@
-package fileio;
+package com.athato.fileio;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -6,26 +6,26 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.*;
 
-public class DspDataItem {
-	Vector <DspDataRecord> records;
+public class AthDataItem {
+	Vector <AthDataRecord> records;
 	int inited = 0;
 	int length = 0;
 	
-	DspDataItem(){
-		records = new Vector <DspDataRecord>();
+	public AthDataItem(){
+		records = new Vector <AthDataRecord>();
 	}
-	void init(){
+	public void init(){
 		inited = 1;
 	}
-	void addRecord(DspDataRecord precord){
+	public void addRecord(AthDataRecord precord){
 		records.add(precord);
 		length += precord.length;
 	}
-	int read(BufferedReader pbr) { 
+	public int read(BufferedReader pbr) { 
 		int ret = 0;
 		if(inited == 0) init();
 		
-		Iterator<DspDataRecord> itr = records.iterator();
+		Iterator<AthDataRecord> itr = records.iterator();
 		
 		String line = null;
 		try {			
@@ -34,7 +34,7 @@ public class DspDataItem {
 					//ret = 1;
 				} else {
 					while(itr.hasNext()){
-						DspDataRecord datarecord = itr.next();
+						AthDataRecord datarecord = itr.next();
 						ret += datarecord.readRecord2(pbr);
 					}
 				}
@@ -47,13 +47,13 @@ public class DspDataItem {
         }
 		return ret;
 	}
-	int write(BufferedWriter pbw){
+	public int write(BufferedWriter pbw){
 		int ret = 0;
 		if(inited == 0) init();
-		Iterator<DspDataRecord> itr = records.iterator();
+		Iterator<AthDataRecord> itr = records.iterator();
 		try {
 			while(itr.hasNext()){
-				DspDataRecord datarecord = itr.next();
+				AthDataRecord datarecord = itr.next();
 				ret += datarecord.writeRecord2(pbw);
 			}
 		} catch(IOException ex){
@@ -61,12 +61,16 @@ public class DspDataItem {
 		}
 		return ret;
 	}
-	void dump(){
-		Iterator<DspDataRecord> itr = records.iterator();
+	public void dump(){
+		Iterator<AthDataRecord> itr = records.iterator();
 		while(itr.hasNext()){
-			DspDataRecord datarecord = itr.next();
+			AthDataRecord datarecord = itr.next();
 			datarecord.dump();
 		}
 		System.out.println();
+	}
+	public void readRandom(AthDataItem optitem, String fileName, String keyName, int direction, int lock){
+		// TBD : implement ...
+		
 	}
 }

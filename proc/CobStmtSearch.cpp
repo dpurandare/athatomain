@@ -65,11 +65,11 @@ void CobStmtSearch::gen(CobFile * pfile, JGenerator * pgen, JMetaClass * pclass,
     
     string padding = "    ";
 
-    t << tabstr << "bool found = false;";
+    t << tabstr << "boolean found = false;";
     pmethod->addStatement(t.str());
     t.str(string()); t.clear();
 
-    t << tabstr << "bool endoftable = false;";
+    t << tabstr << "boolean endoftable = false;";
     pmethod->addStatement(t.str());
     t.str(string()); t.clear();
 

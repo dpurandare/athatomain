@@ -1,29 +1,29 @@
-package fileio;
+package com.athato.fileio;
 
 import java.util.*;
 import java.io.*;
 
-import fileio.DspFieldData;
+//import fileio.DspFieldData;
 
-public class DspDataRecord {	
-	Vector <DspFieldData> fields;
+public class AthDataRecord {	
+	Vector <AthFieldData> fields;
 	
 	int size;
 	int length;
-	DspDataRecord(){
+	public AthDataRecord(){
 		size = 0;
-		fields = new Vector <DspFieldData> ();
+		fields = new Vector <AthFieldData> ();
 	}
-	void addField(DspFieldData data){
+	public void addField(AthFieldData data){
 		fields.add(data);
 		size++;
 		length = length + data.length;
 	}
-	DspFieldData getField(int index){
+	AthFieldData getField(int index){
 		return fields.get(index);
 	}
 	void remove(int index){
-		DspFieldData fld = fields.get(index);
+		AthFieldData fld = fields.get(index);
 		length = length - fld.length;
 		fields.remove(index);
 	}
@@ -74,18 +74,18 @@ public class DspDataRecord {
 
 	int readRecord2(BufferedReader pbr) throws IOException {
 		int ret = 0;
-        Iterator<DspFieldData> itr = fields.iterator();
+        Iterator<AthFieldData> itr = fields.iterator();
     	while(itr.hasNext())  {
-    		DspFieldData fld = itr.next();
+    		AthFieldData fld = itr.next();
         	fld.read(pbr);
         }
         return ret;
 	}
 	int writeRecord2(BufferedWriter pbw) throws IOException{
 		int ret = 0;
-        Iterator<DspFieldData> itr = fields.iterator();
+        Iterator<AthFieldData> itr = fields.iterator();
     	while(itr.hasNext()){
-    		DspFieldData fld = itr.next();
+    		AthFieldData fld = itr.next();
     		fld.write(pbw); pbw.write("|");
     	}
     	return ret;
@@ -98,9 +98,9 @@ public class DspDataRecord {
 //		return ret;
 //	}
 	void dump(){
-        Iterator<DspFieldData> itr = fields.iterator();
+        Iterator<AthFieldData> itr = fields.iterator();
         while(itr.hasNext())  {
-        	DspFieldData fld = itr.next();
+        	AthFieldData fld = itr.next();
         	fld.dump();
         	System.out.print("^");
         }	
